@@ -1,0 +1,20 @@
+__pycache__/
+*.pyc
+.venv/
+data/
+*.npz
+*.elvw
+!docs/viewer/myofullbody_model.elvw
+# shipped with the viewer: the other models, and one public walking trial (Moissenet &
+# Schreiber 2019, CC BY 4.0) solved on each model
+!docs/viewer/models/*.elvw
+!docs/viewer/demos/walk/*.elvw
+# mocap2myo demo's output when run from the clone
+mocap2myo_demo/
+*.trc
+*.tak
+*.mot
+*.sto
+
+# agent worktrees and local tool state
+.claude/

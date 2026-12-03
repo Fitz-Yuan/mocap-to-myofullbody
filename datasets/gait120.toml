@@ -1,0 +1,55 @@
+# Dataset profile: Gait120, Boo et al. 2025, Scientific Data 12:1023, doi:10.1038/s41597-025-05391-0
+# (data CC BY 4.0, figshare 27677016: the zips Gait120_001_to_010.zip ... Gait120_111_to_120.zip and
+# Anthropometric_Data_Participants.xlsx).
+# The release stores each trial as one TRC file per gait cycle; "mocap2myo import gait120" joins them
+# (mocap2myo/gait120.py) and writes this profile into every study folder it makes (ten subjects each),
+# with name and root set to that study:
+#   mocap2myo import gait120 GAIT120_DIR OUT
+#   mocap2myo run --dataset OUT/g001/g001.toml --gpu
+# Layout under root: raw/<S>/<S>_<task>_T<k>.trc (one trial: its gait cycles joined; Plug-in-Gait full
+# body, 39 markers, 100 Hz, Y up, mm, the lab frame), raw/static/<S>_static.trc; anthropometrics.csv
+# (Subject, Height cm, Weight kg) from Anthropometric_Data_Participants.xlsx.
+name = "gait120"
+description = """120 men (20-59 y) walking on level ground, a five-step stair (100 mm rise, 600 mm treads) \
+and a 10.1 deg slope, up and down, and sit-to-stand / stand-to-sit, barefoot; Vicon, Plug-in-Gait full body \
+39 markers, 100 Hz (two gait cycles per walking trial)."""
+
+[paths]
+root = "~/data/gait120"
+raw_dir = "raw"
+
+[input]
+input = "trc"
+up = "auto"                      # Y up
+units = ""                       # the TRC header (mm)
+rate = "native"                  # 100 Hz
+
+[naming]
+raw_trials = "S*/*.trc"
+# S001/S001_StairAscent_T01.trc (a trial with a break in its frame numbers: ..._T01_p1, _p2)
+trial_regex = '(?P<subject>S\d+)/(?P=subject)_\w+_T\d+(_p\d+)?\.trc'
+trial_name = "{stem}"
+trial_glob = "S*"
+subject_sep = "_"
+raw_static = "static/*.trc"
+static_regex = 'static/(?P<subject>S\d+)_static\.trc'
+static_name = "{subject}_static"
+
+[subjects]
+anthro = "csv"
+anthro_csv = "anthropometrics.csv"
+anthro_columns = ["Subject", "Height", "Weight"]
+carried_column = ""
+marker_set = "plug_in_gait"
+
+[task]
+task = "none"
+
+[ik]
+# the static trial places the pelvis and leg markers (S015 has none: quiet standing in its trials);
+# every trial of the subject in the calibration (20 of the stair and slope tasks)
+static = true
+static_markers = "legs"
+ik_chart_switch = true
+ik_floor = "trial"
+ik_gpu_recover = true            # the GPU IK (mocap2myo run --gpu) recovers a lost limb

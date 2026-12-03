@@ -1,0 +1,61 @@
+# Dataset profile: BONES-SEED (Bones Studio), 142,220 motion-capture takes of everyday whole-body
+# motion, each solved onto its actor's SOMA skeleton (BVH, 120 Hz), with the provider's mirrored copy
+# of every take. Download: huggingface.co/datasets/bones-studio/seed (metadata/, soma_shapes/soma_base_rig/,
+# soma_proportional.tar.gz). Licence: the BONES-SEED licence (bones.studio/info/seed-license): neither
+# the motion nor motion retargeted from it may be redistributed; credit "Motion Data by Bones Studio
+# (https://bones.studio/)".
+# Not read from the download directly: "mocap2myo import bones-seed" turns the takes into virtual
+# markers on each take's skeleton (mocap2myo/bones_seed.py, markersets/soma_bvh.toml) and writes this
+# profile into every study folder it makes, with name and root set to that study:
+#   mocap2myo import bones-seed BONES_SEED_DIR OUT [--takes LIST] [--where content_props=0] ...
+#   mocap2myo run --dataset OUT/<study>/<study>.toml --gpu
+# Layout under root: raw/<subject>/<subject>_<motion>.trc (Z up, metres, 60 Hz); subject = the actor
+# (A005), or the actor + "M" for the mirrored takes (A005M), a subject of its own; anthropometrics.csv
+# (height from the BVH skeleton's limb lengths, mass from the metadata); clips.json (per trial: the
+# source BVH, frames kept, floor offset).
+name = "bones_seed"
+description = """BONES-SEED takes (SOMA proportional BVH, optical motion capture solved onto each \
+actor's skeleton) as 50 virtual markers on that skeleton, 60 Hz. Joint angles only."""
+
+[paths]
+root = "~/data/bones_seed"
+raw_dir = "raw"
+
+[input]
+input = "trc"
+up = "z"
+units = "m"
+rate = "native"
+
+[naming]
+raw_trials = "*/*.trc"
+trial_regex = '(?P<subject>[A-Za-z0-9-]+)/(?P=subject)_[A-Za-z0-9-]+\.trc'
+trial_name = "{stem}"
+trial_glob = "*"
+subject_sep = "_"
+raw_static = "*/*_static.trc"
+static_regex = '(?P<subject>[A-Za-z0-9-]+)/(?P=subject)_static\.trc'
+static_name = "{subject}_static"
+
+[subjects]
+anthro = "csv"
+anthro_csv = "anthropometrics.csv"
+anthro_columns = "Subject,Height,Weight"
+marker_set = "soma_bvh"
+
+[task]
+task = "none"
+
+[ik]
+# no static trial: the calibration uses quiet standing in the trials
+static = false
+# calibrated on 10 of the subject's trials (an actor has hundreds; a fixed random pick), redrawn from the
+# upright ones when the pick holds crawling, kneeling or sitting takes (pipeline/solve_ik.py) ...
+calib_max_trials = 10
+calib_upright = true
+# ... unless calibration_trials.txt names the subject's calibration trials (mocap2myo import bones-seed
+# --calibration-takes; the file is empty without them)
+calib_trials = "calibration_trials.txt"
+ik_chart_switch = true           # an arm swinging through the hanging position (flips, cartwheels, dances)
+ik_floor = "trial"               # a take that starts on a box or ledge
+ik_gpu_recover = true            # the GPU IK (mocap2myo run --gpu) recovers a lost limb

@@ -1,0 +1,476 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Changes &#8212; Mocap to MSK documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=e99d6ae4" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="../../_static/documentation_options.js?v=55b5f74b"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'reference/changes';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../../_static/redirects.js?v=fea8a3f3"></script>
+    <link rel="icon" href="../../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../../genindex/" />
+    <link rel="search" title="Search" href="../../search/" />
+    <link rel="prev" title="License and credits" href="../license/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+    <meta name="docbuild:last-update" content="Dec 03, 2026"/>
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search/"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/logo.svg" class="logo__image only-light" alt=""/>
+    <img src="../../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt=""/>
+  
+  
+    <p class="title logo__title">Mocap to MSK</p>
+  
+</a></div>
+        <div class="sidebar-primary-item"><nav class="m2m-sidebar-links" aria-label="Site">
+  <a href="https://fitz-yuan.github.io/mocap-to-myofullbody/">Website</a>
+  <span aria-hidden="true">·</span>
+  <a href="https://fitz-yuan.github.io/mocap-to-myofullbody/viewer/">Viewer</a>
+  <span aria-hidden="true">·</span>
+  <a href="https://github.com/Fitz-Yuan/mocap-to-myofullbody">GitHub</a>
+</nav></div>
+        <div class="sidebar-primary-item">
+<form class="bd-search d-flex align-items-center"
+      action="../../search/"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1">
+                <a class="reference internal" href="../../">
+                    Mocap to MSK
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Getting started</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started/installation/">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started/demo/">The demo</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started/your-data/">Your own data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started/optitrack/">From OptiTrack (Motive)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started/public-datasets/">From a public dataset</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started/results/">Reading the results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../getting-started/troubleshooting/">When something goes wrong</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">How it works</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../pipeline/overview/">Pipeline overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../pipeline/reading/">Reading recordings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../pipeline/markers/">Marker conditioning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../pipeline/gap-filling/">Gap filling</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../pipeline/ik/">Calibration and inverse kinematics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../pipeline/qa/">Quality checks and the report</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../pipeline/scenes/">Scenes: stairs, slopes, ramps and boxes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../pipeline/repair/">Post-IK, repair and quality checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../pipeline/kinetics/">Inverse dynamics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../pipeline/muscles/">Muscle forces</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../pipeline/models/">Models and marker sets</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../pipeline/box-lift/">Task: box lifting</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Validation</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../validation/summary/">Validation summary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../validation/parameters/">Parameters and their sources</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../validation/sensitivity/">Sensitivity analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../validation/joint-angles/">Joint angles: what the residual cannot show</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../validation/public-data/">Public data: Vicon Plug-in-Gait and every model</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../validation/addbiomechanics/">Against AddBiomechanics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../validation/xsens/">Against Xsens inertial capture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../validation/gap-benchmark/">Gap filling against established methods</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../cli/">Command line</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../settings/">Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../outputs/">Files and formats</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../validation-scripts/">Validation scripts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../code/">Source layout</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../glossary/">Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reading/">Further reading</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../license/">License and credits</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Changes</a></li>
+</ul>
+
+    </div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Changes</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unreleased-public-dataset-importers-post-ik-and-repair-stages-quality-checked-motion-export">Unreleased: public-dataset importers, post-IK and repair stages, quality-checked motion export</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="changes">
+<span id="id1"></span><h1>Changes<a class="headerlink" href="#changes" title="Link to this heading">#</a></h1>
+<section id="unreleased-public-dataset-importers-post-ik-and-repair-stages-quality-checked-motion-export">
+<h2>Unreleased: public-dataset importers, post-IK and repair stages, quality-checked motion export<a class="headerlink" href="#unreleased-public-dataset-importers-post-ik-and-repair-stages-quality-checked-motion-export" title="Link to this heading">#</a></h2>
+<p><strong>New commands and stages</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mocap2myo</span> <span class="pre">import</span> <span class="pre">bones-seed</span> <span class="pre">|</span> <span class="pre">amass</span> <span class="pre">|</span> <span class="pre">gait120</span></code>: a public dataset’s download into study folders with their dataset profiles (<a class="reference internal" href="../../getting-started/public-datasets/"><span class="doc">From a public dataset</span></a>). BONES-SEED takes become virtual markers on each take’s skeleton; AMASS clips virtual markers on the SMPL mesh, computed in numpy (no PyTorch, smplx or chumpy); Gait120’s gait-cycle files are joined into trials.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mocap2myo</span> <span class="pre">run</span></code> has the stages <code class="docutils literal notranslate"><span class="pre">read</span></code>, <code class="docutils literal notranslate"><span class="pre">markers</span></code>, <code class="docutils literal notranslate"><span class="pre">calib</span></code>, <code class="docutils literal notranslate"><span class="pre">ik</span></code>, <code class="docutils literal notranslate"><span class="pre">post</span></code>, <code class="docutils literal notranslate"><span class="pre">repair</span></code>, then the task’s and the analysis stages as before. <code class="docutils literal notranslate"><span class="pre">calib</span></code> is the subjects’ calibration on its own (the <code class="docutils literal notranslate"><span class="pre">ik</span></code> stage still calibrates a subject without one). <code class="docutils literal notranslate"><span class="pre">post</span></code> (post-IK) and <code class="docutils literal notranslate"><span class="pre">repair</span></code> run when their setting is on, or when named with <code class="docutils literal notranslate"><span class="pre">--only</span></code> (<a class="reference internal" href="../../pipeline/repair/"><span class="doc">Post-IK, repair and quality checks</span></a>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mocap2myo</span> <span class="pre">run</span> <span class="pre">--to</span> <span class="pre">STAGE</span></code> stops after a stage (<code class="docutils literal notranslate"><span class="pre">--to</span> <span class="pre">repair</span></code>: motion for training, without QA, report and joint loads); <code class="docutils literal notranslate"><span class="pre">--only</span></code> stops on a name that is not a stage.</p></li>
+</ul>
+<p><strong>New settings</strong> (<a class="reference internal" href="../settings/"><span class="doc">Settings</span></a>; profile keys in lower case without <code class="docutils literal notranslate"><span class="pre">M2M_</span></code>)</p>
+<ul class="simple">
+<li><p>Calibration: <code class="docutils literal notranslate"><span class="pre">M2M_CALIB_MAX_TRIALS</span></code>, <code class="docutils literal notranslate"><span class="pre">M2M_CALIB_UPRIGHT</span></code>, <code class="docutils literal notranslate"><span class="pre">M2M_CALIB_TRIALS</span></code>.</p></li>
+<li><p>IK: <code class="docutils literal notranslate"><span class="pre">M2M_IK_CHART_SWITCH</span></code>, <code class="docutils literal notranslate"><span class="pre">M2M_IK_FLOOR</span></code>, <code class="docutils literal notranslate"><span class="pre">M2M_IK_GPU_RECOVER</span></code>.</p></li>
+<li><p>Post-IK and repair: <code class="docutils literal notranslate"><span class="pre">M2M_POST</span></code>, <code class="docutils literal notranslate"><span class="pre">M2M_REPAIR</span></code>, <code class="docutils literal notranslate"><span class="pre">M2M_REPAIR_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">M2M_REPAIR_LEG_SEPARATION</span></code>.</p></li>
+<li><p>Scenes: <code class="docutils literal notranslate"><span class="pre">M2M_SCENE_TABLE</span></code>, <code class="docutils literal notranslate"><span class="pre">M2M_SCENE_PLATE_FRAME</span></code> (<a class="reference internal" href="../../pipeline/scenes/"><span class="doc">Scenes: stairs, slopes, ramps and boxes</span></a>).</p></li>
+<li><p>Motion export: <code class="docutils literal notranslate"><span class="pre">M2M_EXPORT_FPS</span></code>, <code class="docutils literal notranslate"><span class="pre">M2M_EXPORT_MIN_S</span></code>.</p></li>
+</ul>
+<p><strong>New dataset profiles</strong>: <code class="docutils literal notranslate"><span class="pre">datasets/bones_seed.toml</span></code>, <code class="docutils literal notranslate"><span class="pre">amass.toml</span></code> and <code class="docutils literal notranslate"><span class="pre">gait120.toml</span></code> (written into the studies by the importers) and <code class="docutils literal notranslate"><span class="pre">ramp_vielemeyer2026_ramps.toml</span></code> (the ramp trials of Vielemeyer et al. 2026 in the force plates’ frame).</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">mocap2myo</span> <span class="pre">export</span> <span class="pre">motion</span></code> behaves differently</strong> (<a class="reference internal" href="../outputs/#motion-files"><span class="std std-ref">Motion clips for training</span></a>)</p>
+<ul class="simple">
+<li><p>Every clip is checked by the quality checks as it is written (<code class="docutils literal notranslate"><span class="pre">mocap2myo/quality.py</span></code>); with the repair a failing clip is left out, and <code class="docutils literal notranslate"><span class="pre">index.json</span></code> holds every clip’s verdict and metrics, and the clips left out (<code class="docutils literal notranslate"><span class="pre">dropped</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">motion_lengths</span></code> is (frames − 1) / fps, the duration of a clip (was frames / fps).</p></li>
+<li><p>Velocities (<code class="docutils literal notranslate"><span class="pre">gvs</span></code>, <code class="docutils literal notranslate"><span class="pre">root_vel</span></code>) are central differences over one frame interval centred on the frame (the clip resampled at twice the rate; was over two frame intervals, <code class="docutils literal notranslate"><span class="pre">np.gradient</span></code> at the clip’s rate).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--fps</span></code> and <code class="docutils literal notranslate"><span class="pre">--min-s</span></code> default to <code class="docutils literal notranslate"><span class="pre">M2M_EXPORT_FPS</span></code> (100) and <code class="docutils literal notranslate"><span class="pre">M2M_EXPORT_MIN_S</span></code> (1 s); with the repair on, they must equal those. Trials may follow the options (<code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">motion</span> <span class="pre">OUT</span> <span class="pre">--fps</span> <span class="pre">50</span> <span class="pre">T1</span> <span class="pre">T2</span></code>).</p></li>
+<li><p>After the post-IK stage, the floor is where the body rests (<code class="docutils literal notranslate"><span class="pre">floor_m</span></code>) and a lost limb is decided from the true marker distances, range-gap frames kept; after the repair, the frames failing a physical check are cut too.</p></li>
+<li><p>With a trial’s boxes: the physical checks against them, <code class="docutils literal notranslate"><span class="pre">scenes.json</span></code> with the boxes of each clip, and a trial without a scene that could be made gives no clip. Trials solved in their force plates’ frame are rotated back to the lab frame.</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">M2M_REPAIR=1</span></code> the repaired IK files are exported.</p></li>
+<li><p>A clip has at least two frames.</p></li>
+</ul>
+</section>
+</section>
+
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="../license/"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">License and credits</p>
+      </div>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#unreleased-public-dataset-importers-post-ik-and-repair-stages-quality-checked-motion-export">Unreleased: public-dataset importers, post-IK and repair stages, quality-checked motion export</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Mocap to MSK contributors
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Mocap to MSK contributors.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    <p class="last-updated">
+  Last updated on Dec 03, 2026.
+  <br/>
+</p>
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>

@@ -1,0 +1,73 @@
+# Virtual markers for SOMA-rig BVH motion (BONES-SEED; mocap2myo/bones_seed.py). Format: mocap2myo/markerset.py.
+# Every marker sits exactly on a landmark of the model (offset 0): the BVH side computes the same
+# point on the BVH skeleton (bones_seed.py): a BVH joint where the rig has one at that place (hip, knee,
+# ankle, shoulder, elbow, wrist, metacarpal heads = Index2 / Middle2 / Pinky2, toe base (MTP), neck base =
+# Neck1), else the model's landmark-to-joint-centre vector carried by the BVH segment's rotation
+# (pelvis ASIS / PSIS / sacrum, femoral epicondyles, malleoli, heel, metatarsal heads 1 / 5, toe tip, humeral
+# epicondyles, C7, sternum, T10), so that segment rotations, not just joint centres, are measured.
+# The BVH joints are not the model's joint centres exactly: the calibration fits each marker's
+# offset per actor (6 cm; foot markers M2M_FOOT_CAP; "loose" 15 cm for the shoulder centres and the
+# torso markers: with 6 cm the calibration put them on that bound, and the shoulders of an actor with
+# long arms (A504) were then rejected in every frame). No head markers (as smpl_opencap).
+name = "SOMA BVH virtual markers"
+description = "50 virtual markers on SOMA-rig BVH skeletons (joint centres + segment-frame landmarks)"
+sides = { l = "L_", r = "R_" }
+
+[markers]
+L_ASIS = { segment = "pelvis", landmark = "asis_l", offset_mm = [0, 0, 0], weight = 1.0 }
+L_PSIS = { segment = "pelvis", landmark = "psis_l", offset_mm = [0, 0, 0], weight = 1.0 }
+R_ASIS = { segment = "pelvis", landmark = "asis_r", offset_mm = [0, 0, 0], weight = 1.0 }
+R_PSIS = { segment = "pelvis", landmark = "psis_r", offset_mm = [0, 0, 0], weight = 1.0 }
+L_hip = { segment = "femur_l", landmark = "hip_l", offset_mm = [0, 0, 0], weight = 1.0 }
+L_knee_lat = { segment = "femur_l", landmark = "femur_epi_lat_l", offset_mm = [0, 0, 0], weight = 1.0 }
+L_knee_med = { segment = "femur_l", landmark = "femur_epi_med_l", offset_mm = [0, 0, 0], weight = 1.0 }
+L_knee = { segment = "tibia_l", landmark = "knee_l", offset_mm = [0, 0, 0], weight = 1.0 }
+L_ankle_lat = { segment = "tibia_l", landmark = "malleolus_lat_l", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+L_ankle_med = { segment = "tibia_l", landmark = "malleolus_med_l", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+L_ankle = { segment = "foot_l", landmark = "ankle_l", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+L_heel = { segment = "foot_l", landmark = "heel_l", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+L_mt1 = { segment = "foot_l", landmark = "mt1_head_l", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+L_mt5 = { segment = "foot_l", landmark = "mt5_head_l", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+L_mtp = { segment = "toes_l", landmark = "mtp_l", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+L_toe = { segment = "toes_l", landmark = "toe_l", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+R_hip = { segment = "femur_r", landmark = "hip_r", offset_mm = [0, 0, 0], weight = 1.0 }
+R_knee_lat = { segment = "femur_r", landmark = "femur_epi_lat_r", offset_mm = [0, 0, 0], weight = 1.0 }
+R_knee_med = { segment = "femur_r", landmark = "femur_epi_med_r", offset_mm = [0, 0, 0], weight = 1.0 }
+R_knee = { segment = "tibia_r", landmark = "knee_r", offset_mm = [0, 0, 0], weight = 1.0 }
+R_ankle_lat = { segment = "tibia_r", landmark = "malleolus_lat_r", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+R_ankle_med = { segment = "tibia_r", landmark = "malleolus_med_r", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+R_ankle = { segment = "foot_r", landmark = "ankle_r", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+R_heel = { segment = "foot_r", landmark = "heel_r", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+R_mt1 = { segment = "foot_r", landmark = "mt1_head_r", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+R_mt5 = { segment = "foot_r", landmark = "mt5_head_r", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+R_mtp = { segment = "toes_r", landmark = "mtp_r", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+R_toe = { segment = "toes_r", landmark = "toe_r", offset_mm = [0, 0, 0], weight = 1.0, group = "foot" }
+L_shoulder = { segment = "humerus_l", landmark = "shoulder_l", offset_mm = [0, 0, 0], weight = 1.0, group = "loose" }
+L_elbow_lat = { segment = "humerus_l", landmark = "epicondyle_lat_l", offset_mm = [0, 0, 0], weight = 1.0 }
+L_elbow_med = { segment = "humerus_l", landmark = "epicondyle_med_l", offset_mm = [0, 0, 0], weight = 1.0 }
+L_elbow = { segment = "ulna_l", landmark = "elbow_l", offset_mm = [0, 0, 0], weight = 1.0 }
+L_wrist = { segment = "hand_l", landmark = "wrist_l", offset_mm = [0, 0, 0], weight = 1.0 }
+L_mc2 = { segment = "hand_l", landmark = "mc2_head_l", offset_mm = [0, 0, 0], weight = 1.0 }
+L_mc3 = { segment = "hand_l", landmark = "mc3_head_l", offset_mm = [0, 0, 0], weight = 1.0 }
+L_mc5 = { segment = "hand_l", landmark = "mc5_head_l", offset_mm = [0, 0, 0], weight = 1.0 }
+R_shoulder = { segment = "humerus_r", landmark = "shoulder_r", offset_mm = [0, 0, 0], weight = 1.0, group = "loose" }
+R_elbow_lat = { segment = "humerus_r", landmark = "epicondyle_lat_r", offset_mm = [0, 0, 0], weight = 1.0 }
+R_elbow_med = { segment = "humerus_r", landmark = "epicondyle_med_r", offset_mm = [0, 0, 0], weight = 1.0 }
+R_elbow = { segment = "ulna_r", landmark = "elbow_r", offset_mm = [0, 0, 0], weight = 1.0 }
+R_wrist = { segment = "hand_r", landmark = "wrist_r", offset_mm = [0, 0, 0], weight = 1.0 }
+R_mc2 = { segment = "hand_r", landmark = "mc2_head_r", offset_mm = [0, 0, 0], weight = 1.0 }
+R_mc3 = { segment = "hand_r", landmark = "mc3_head_r", offset_mm = [0, 0, 0], weight = 1.0 }
+R_mc5 = { segment = "hand_r", landmark = "mc5_head_r", offset_mm = [0, 0, 0], weight = 1.0 }
+sacrum = { segment = "pelvis", landmark = "sacrum", offset_mm = [0, 0, 0], weight = 1.0 }
+neck_base = { segment = "torso", landmark = "c7", offset_mm = [0, 0, 0], weight = 1.0, group = "loose", along = ["jugular", 0.5] }
+C7 = { segment = "torso", landmark = "c7", offset_mm = [0, 0, 0], weight = 1.0, group = "loose" }
+jugular = { segment = "torso", landmark = "jugular", offset_mm = [0, 0, 0], weight = 1.0, group = "loose" }
+xiphoid = { segment = "torso", landmark = "xiphoid", offset_mm = [0, 0, 0], weight = 1.0, group = "loose" }
+T10 = { segment = "torso", landmark = "t10", offset_mm = [0, 0, 0], weight = 1.0, group = "loose" }
+
+[roles]
+head = {}
+pelvis = ["L_ASIS", "R_ASIS", "L_PSIS", "R_PSIS"]
+heel = { l = "L_heel", r = "R_heel" }
+toe = { l = "L_toe", r = "R_toe" }
+ankles = ["L_ankle_lat", "R_ankle_lat"]

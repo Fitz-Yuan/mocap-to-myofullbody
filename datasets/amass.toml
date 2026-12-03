@@ -1,0 +1,54 @@
+# Dataset profile: AMASS (Mahmood et al. 2019, ICCV; amass.is.tue.mpg.de), SMPL+H fits (MoSh++) of
+# optical motion capture (e.g. its KIT part, Mandery et al. 2016): download "SMPL+H G" of the datasets.
+# Licence: AMASS's (non-commercial research; no redistribution); the body model is SMPL's
+# (smpl.is.tue.mpg.de, SMPL_NEUTRAL.pkl, non-commercial research).
+# Not read from the download directly: "mocap2myo import amass" puts virtual markers on the SMPL mesh
+# (mocap2myo/amass.py, smpl.py, markersets/smpl_opencap.toml) and writes this profile into the
+# study folder it makes, with name and root set to that study:
+#   mocap2myo import amass AMASS_DIR STUDY --clips LIST.txt --smpl SMPL_DIR
+#   mocap2myo run --dataset STUDY/<study>.toml --gpu
+# Layout under root: raw/mean/mean_<dataset>-<subject>-<clip>.trc (Z up, metres, the clip's own rate),
+# raw/mean/mean_static.trc (the body standing, 1 s); one subject "mean" (SMPL's neutral mean shape for
+# every clip); anthropometrics.csv (its height and mass); smpl/ (the markers on the mesh); clips.json.
+name = "amass"
+description = """AMASS clips as 32 virtual markers on SMPL's neutral mean body (one subject). Joint \
+angles only."""
+
+[paths]
+root = "~/data/amass"
+raw_dir = "raw"
+
+[input]
+input = "trc"
+up = "z"
+units = "m"
+rate = "native"
+
+[naming]
+raw_trials = "*/*.trc"
+trial_regex = '(?P<subject>[A-Za-z0-9-]+)/(?P=subject)_(?!static\.trc$)[A-Za-z0-9-]+\.trc'
+trial_name = "{stem}"
+trial_glob = "*"
+subject_sep = "_"
+raw_static = "*/*_static.trc"
+static_regex = '(?P<subject>[A-Za-z0-9-]+)/(?P=subject)_static\.trc'
+static_name = "{subject}_static"
+
+[subjects]
+anthro = "csv"
+anthro_csv = "anthropometrics.csv"
+anthro_columns = "Subject,Height,Weight"
+marker_set = "smpl_opencap"
+
+[task]
+task = "none"
+
+[ik]
+# the one body is calibrated on its standing pose (pelvis and leg markers) and 30 of the study's clips
+# (a fixed random pick; a study holds hundreds of clips of the same body)
+static = true
+static_markers = "legs"
+calib_max_trials = 30
+ik_chart_switch = true
+ik_floor = "trial"
+ik_gpu_recover = true            # the GPU IK (mocap2myo run --gpu) recovers a lost limb

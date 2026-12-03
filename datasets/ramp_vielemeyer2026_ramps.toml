@@ -1,0 +1,58 @@
+# Dataset profile: the ramp trials of Vielemeyer et al. 2026 (Scientific Data,
+# doi:10.1038/s41597-025-06535-y; data CC BY 4.0, figshare) as motion on inclined ground. The level
+# trials and the lab-frame processing: ramp_vielemeyer2026.toml, whose download (raw/) and
+# anthropometrics.csv this profile reads; its own outputs go to a root of their own.
+#   mocap2myo run --dataset datasets/ramp_vielemeyer2026_ramps.toml
+# The markers stage writes each trial in its force plates' frame (scene_plate_frame: the ramp level),
+# the IK and the post-IK hold the soles on that level ground, and the export rotates the clips back to
+# the lab frame; a box table (M2M_SCENE_TABLE) gives the ramp in the lab frame (mocap2myo/scenes.py).
+# Calibration: each subject on its ramp trials in the plates' frame, with its static trial.
+name = "ramp_vielemeyer2026_ramps"
+description = """13 subjects walking up and down a 6 m ramp at 7.5 and 10 deg in lab shoes; \
+Vicon Nexus, Plug-in-Gait full body (39 markers), 200 Hz; three AMTI plates in the ramp \
+(inclined with it), 1 kHz. 603 trials of ~2 s (one gait cycle over the plates)."""
+
+[paths]
+root = "~/data/ramp_vielemeyer2026_ramps"   # outputs: raw_cache/, markers/, ik/, ...
+raw_dir = "~/data/ramp_vielemeyer2026/raw"  # the download, as for ramp_vielemeyer2026.toml
+
+[input]
+input = "c3d"
+up = "auto"                      # Vicon: Z-up
+units = ""                       # POINT:UNITS (mm)
+rate = "native"                  # 200 Hz
+points_exclude = '(PEL|HED|TRX|[LR](FE|TI|FO|TO|CL|HU|RA|HN))[OALP]'
+analog = '.*'
+fp_sign = "auto"
+
+[naming]
+raw_trials = "Ref_*/*/*.c3d"
+# the ramp conditions only: Ref_1/ramp_10_up/Ref01_sss_ramp10_shoes04.c3d -> Ref01_ramp_10_up_04
+trial_regex = 'Ref_\d+/(?P<cond>ramp_\d+_(up|down))/(?P<subject>Ref\d+)_\w*?shoes(?P<k>\d+)\.c3d'
+trial_name = "{subject}_{cond}_{k}"
+trial_glob = "Ref*"
+subject_sep = "_"
+raw_static = "static_c3d/*/*.c3d"
+# one static trial per subject: the level one (Ref04's is named ..._shoes01)
+static_regex = 'static_c3d/Ref_\d+/(?P<subject>Ref\d+)_(sss_)?le_(sss_)?shoes(_static|01)\.c3d'
+static_name = "{subject}_static"
+
+[subjects]
+anthro = "csv"
+anthro_csv = "~/data/ramp_vielemeyer2026/anthropometrics.csv"
+anthro_columns = ["Subject", "Height", "Weight"]
+sex_column = "Sex"
+carried_column = ""
+marker_set = "plug_in_gait"
+
+[task]
+task = "none"
+
+[ik]
+static = true
+static_markers = "legs"
+ik_chart_switch = true
+ik_floor = "trial"
+
+[scene]
+scene_plate_frame = true         # the trials in the force plates' frame (the ramp level)
