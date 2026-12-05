@@ -168,10 +168,10 @@ class Trial:
   def solve(self, a, b, why, plant=None, w_contact=None):
     """Frames a..b solved again (repair.window_traj); kept only if the acceptance rule holds."""
     T = len(self.Q)
-    a, b = max(int(a), 1), min(int(b), T - 2)
+    a, b = max(int(a), 0), min(int(b), T - 1)  # a window may hold the trial's first / last frame (window_traj)
     if a > b:
       return
-    if not self.solved[a - 1:b + 2].all():
+    if not self.solved[max(a - 1, 0):b + 2].all():
       self.recs.append(dict(why=why, first=a, last=b, skipped="next to unsolved frames"))
       return
     tw = time.time()

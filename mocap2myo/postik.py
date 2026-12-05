@@ -193,12 +193,22 @@ def window_resolve(tr, Q_ref, Q2, a, b, pins, geoms=None):
   """Frames a..b of Q2 solved again (Tracker.solve) once forward from frame a - 1 and once backward from
   frame b + 1, each frame from Q2's own pose (with its pins {t: {free index: value}}), blended linearly
   across the window (forward weight (b + 1 - t) / (b - a + 2)): continuous with the frames on both sides.
+  A window at the trial's first frame (a = 0) is solved backward only, one at its last frame (b = T - 1)
+  forward only, one over the whole trial forward from frame a's own pose: the trial's edge frames are
+  solved with the others, not left beside a re-solved neighbour.
   Writes Q2[a:b + 1]; returns the largest tracked-body deviation from Q_ref (m)."""
   mm = tr.mm
   n = b - a + 1
   sol = {}
-  for direction, frames, prev in (("f", range(a, b + 1), Q2[a - 1].copy()),
-                                  ("b", range(b, a - 1, -1), Q2[b + 1].copy())):
+  passes = []
+  if a > 0:
+    passes.append(("f", range(a, b + 1), Q2[a - 1].copy()))
+  if b < len(Q2) - 1:
+    passes.append(("b", range(b, a - 1, -1), Q2[b + 1].copy()))
+  if not passes:
+    passes.append(("f", range(a, b + 1), Q2[a].copy()))
+  one = passes[0][0] if len(passes) == 1 else None  # the only direction, or None: blended
+  for direction, frames, prev in passes:
     for t in frames:
       start = Q2[t].copy()
       for j, v in pins.get(t, {}).items():
@@ -208,8 +218,8 @@ def window_resolve(tr, Q_ref, Q2, a, b, pins, geoms=None):
       prev = q
   dev = 0.0
   for t in range(a, b + 1):
-    w = (b + 1 - t) / (n + 1)
-    qf, qb = sol["f", t], sol["b", t]
+    w = (b + 1 - t) / (n + 1) if one is None else float(one == "f")
+    qf, qb = sol.get(("f", t), sol.get(("b", t))), sol.get(("b", t), sol.get(("f", t)))
     rot = Slerp([0, 1], Rotation.from_quat(np.stack([qb[[4, 5, 6, 3]], qf[[4, 5, 6, 3]]])))([w])[0]
     x = np.r_[w * qf[:3] + (1 - w) * qb[:3], 0.0, 0.0, 0.0, w * qf[mm.adr] + (1 - w) * qb[mm.adr]]
     for j, v in pins.get(t, {}).items():
@@ -224,7 +234,8 @@ def floor_repair(mm, P, Q, rate, args, solved, floor, groups, pen=0.02, margin=3
   """Frames whose sole or hand collision geoms go more than pen below the floor (mocap2myo.quality P1:
   the IK keeps only the sole points above it, so a hand on the floor -- a cartwheel, a handstand with
   the wrist at its range end -- went in by up to 7 cm) solved again with those geoms' lowest points held
-  above the floor (window_resolve, margin frames on each side). Returns Q2, repaired mask [T], records."""
+  above the floor (window_resolve, margin frames on each side, a window at the trial's edge solved from its
+  inner side). Returns Q2, repaired mask [T], records."""
   from mocap2myo import quality as qc
   gid = np.r_[groups["sole"], groups["hand"]].astype(int)
   low, _ = qc.per_frame(mm.m, Q, dict(sole=gid, hand=np.zeros(0, int), all=np.zeros(0, int)))
@@ -239,8 +250,8 @@ def floor_repair(mm, P, Q, rate, args, solved, floor, groups, pen=0.02, margin=3
   tr.floor = floor
   for a, b in qc.runs(qc.widen(bad, margin)):
     b -= 1
-    a, b = max(a, 1), min(b, len(Q) - 2)
-    if not solved[a - 1:b + 2].all():
+    a, b = max(a, 0), min(b, len(Q) - 1)
+    if not solved[max(a - 1, 0):b + 2].all():
       if log:
         log(f"  floor repair {a}-{b}: next to unsolved frames, left")
       continue

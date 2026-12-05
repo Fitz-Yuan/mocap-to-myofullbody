@@ -147,7 +147,8 @@ def window_traj(tr, Q_ref, Q2, a, b, gid, scene, max_nfev=100, w_contact=W_CONTA
   tracking terms and the support contact of the geoms gid (sole / hand) through scene.lowest
   (mocap2myo.scenes.Support, its floor = tr.floor); per step the joint speed hinge and smoothing, and P4's
   continuity criteria as hinges, with the frames a - 1 / b + 1 (and a - 2 / b + 2 for the root velocity and
-  the joint acceleration) fixed.
+  the joint acceleration) fixed. A window at the trial's first frame (a = 0) or last frame (b = T - 1) has no
+  fixed frame on that side: its continuity terms are those with the frames it has.
   w_contact: weight of the support contact (penalty continuation: the caller raises it when a frame stays in).
   other: optional geoms (shins, knees, trunk ...) held no deeper than OTHER_IN inside the support.
   plant: optional {t: {foot point index: xyz}}: planted feet, per foot the centroid of the given sole points
@@ -167,10 +168,13 @@ def window_traj(tr, Q_ref, Q2, a, b, gid, scene, max_nfev=100, w_contact=W_CONTA
   lo = np.tile(np.r_[[-np.inf] * 6, mm.lo], n)
   hi = np.tile(np.r_[[np.inf] * 6, mm.hi], n)
   x0 = np.clip(x0, lo + 1e-9, hi - 1e-9)
-  ja, jb = Q2[a - 1, mm.adr], Q2[b + 1, mm.adr]
+  has_a, has_b = int(a > 0), int(b < T - 1)  # a fixed frame before / after the window
+  ns = n - 1 + has_a + has_b  # steps between consecutive frames of the window and its fixed neighbours
+  ja, jb = ([Q2[a - 1, mm.adr]] if has_a else []), ([Q2[b + 1, mm.adr]] if has_b else [])
   ja2 = Q2[max(a - 2, 0):a, mm.adr]
   jb2 = Q2[b + 1:min(b + 3, T), mm.adr]
-  Ma, Mb = mm.markers(Q2[a - 1]).copy(), mm.markers(Q2[b + 1]).copy()
+  Ma = [mm.markers(Q2[a - 1]).copy()] if has_a else []
+  Mb = [mm.markers(Q2[b + 1]).copy()] if has_b else []
   ra = Q2[max(a - 2, 0):a, :3]
   rb = Q2[b + 1:min(b + 3, T), :3]
   w = np.sqrt(mm.w)[:, None]
@@ -223,16 +227,16 @@ def window_traj(tr, Q_ref, Q2, a, b, gid, scene, max_nfev=100, w_contact=W_CONTA
 
   def assemble(X, fr):
     r = [f[0] for f in fr]
-    J = np.vstack([ja, X[:, 6:], jb])
+    J = np.vstack(ja + [X[:, 6:]] + jb)
     dj = np.diff(J, axis=0)
     r.append((W_SPEED * np.maximum(np.abs(dj) - vmax, 0.0)).ravel())
     r.append((W_SMOOTH * dj).ravel())
     J2 = np.vstack([ja2, X[:, 6:], jb2])
     acc = np.abs(np.diff(J2, 2, axis=0)) * rate ** 2
     r.append((W_ACC * np.maximum(acc - ACC_IN, 0.0)).ravel())
-    M = np.stack([Ma] + [f[1] for f in fr] + [Mb])
-    dm = np.linalg.norm(np.diff(M, axis=0), axis=-1)  # n + 1 steps
-    dd = Dd[off - 1:off + n]
+    M = np.stack(Ma + [f[1] for f in fr] + Mb)
+    dm = np.linalg.norm(np.diff(M, axis=0), axis=-1)  # ns steps
+    dd = Dd[off - has_a:off - has_a + ns]
     r.append((W_JUMP * np.where(np.isnan(dd), 0.0, np.maximum(dm - np.nan_to_num(dd) - JUMP_IN, 0.0))).ravel())
     R = np.vstack([ra] + [f[2] for f in fr] + [rb])
     v = np.diff(R, axis=0) * rate
@@ -252,16 +256,18 @@ def window_traj(tr, Q_ref, Q2, a, b, gid, scene, max_nfev=100, w_contact=W_CONTA
   la2, lb2, lra, lrb = len(ja2), len(jb2), len(ra), len(rb)
   off1 = np.r_[0, np.cumsum(nr_f)]
   S0 = off1[-1]
-  S1 = S0 + (n + 1) * nf
-  A0 = S1 + (n + 1) * nf
+  S1 = S0 + ns * nf
+  A0 = S1 + ns * nf
   LA = la2 + n + lb2 - 2  # acc rows (blocks of nf)
   JM = A0 + LA * nf
-  DV = JM + (n + 1) * nmk
+  DV = JM + ns * nmk
   LD = lra + n + lrb - 2  # dv rows
 
   def rows_of(k):
     r = [np.arange(off1[k], off1[k + 1])]
-    for s_ in (k, k + 1):
+    for s_ in (k - 1 + has_a, k + has_a):  # the steps into and out of frame k
+      if not 0 <= s_ < ns:
+        continue
       r += [np.arange(S0 + s_ * nf, S0 + (s_ + 1) * nf), np.arange(S1 + s_ * nf, S1 + (s_ + 1) * nf),
             np.arange(JM + s_ * nmk, JM + (s_ + 1) * nmk)]
     for q in range(max(k + la2 - 2, 0), min(k + la2, LA - 1) + 1):

@@ -7,6 +7,11 @@ own qpos kept as qpos_ik), floor_m, the floor repair (floor_repair, floor_repair
 relax_beyond, chart_transition and transitions (mocap2myo.postik), and post. The npz is rewritten in place
 (atomic); marker_err of re-solved frames is recomputed with the IK's rule. The repair and the export read these
 keys.
+
+floor_m is the floor of the trial's scene when its box table measures one (the floor_m column of M2M_SCENE_TABLE;
+not for trials solved in the plates' frame), as in the repair and the export, else where the body rests
+(mocap2myo.postik.floor_estimate). On stairs and slopes that rest level is often a step or the top platform,
+not the ground (Gait120: 0.1-0.3 m up), and the floor repair then lifted the feet that stood on the ground.
 """
 
 import json
@@ -22,6 +27,7 @@ import numpy as np  # noqa: E402
 
 from mocap2myo import postik as pk  # noqa: E402
 from mocap2myo import quality as qc  # noqa: E402
+from mocap2myo import scenes  # noqa: E402
 from mocap2myo.kinematics import foot_bodies  # noqa: E402
 from pipeline import config  # noqa: E402
 from pipeline import solve_ik as S  # noqa: E402
@@ -42,7 +48,11 @@ def post(name):
   logs = []
   Q, trans, recs = pk.chart_transitions(mm, P, Q0, rate, args, solved, log=logs.append)
   groups = qc.geom_groups(mm.m, foot_bodies(mm.profile))
-  floor = pk.floor_estimate(mm.m, Q, groups, solved, rate)  # where the body rests (not the IK's first-frame soles)
+  scn = scenes.read_scene(name, config.SCENE_TABLE)
+  if scn is not None and scn["floor_m"] is not None and not config.SCENE_PLATE_FRAME:
+    floor = float(scn["floor_m"])  # the scene's measured floor (module docstring)
+  else:
+    floor = pk.floor_estimate(mm.m, Q, groups, solved, rate)  # where the body rests (not the IK's first-frame soles)
   Q, frep, frecs = pk.floor_repair(mm, P, Q, rate, args, solved, floor, groups, log=logs.append)
   D = pk.distances(mm, Q, P)
   D[~solved] = np.nan
