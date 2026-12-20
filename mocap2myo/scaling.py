@@ -478,7 +478,12 @@ def write_mjcf(profile, sc, path, markers=None):
     v = getattr(spec, attr)
     setattr(spec, attr, str((base / v).resolve()) if v and not os.path.isabs(v) else (v or str(base)))
   spec.compile()
+  xml = spec.to_xml()
+  # MjSpec.to_xml leaves out compiler balanceinertia: without it a body whose inertia sits on the triangle
+  # inequality (MyoFullBody's lumbar5: A + B = C) can fail to load once its scaled values are rounded
+  if spec.compiler.balanceinertia and "balanceinertia" not in xml.split("<compiler", 1)[-1].split(">", 1)[0]:
+    xml = xml.replace("<compiler", '<compiler balanceinertia="true"', 1)
   tmp = path + ".part"
   with open(tmp, "w") as f:
-    f.write(spec.to_xml())
+    f.write(xml)
   os.replace(tmp, path)
