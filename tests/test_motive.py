@@ -40,7 +40,20 @@ def test_bones_only_export_is_refused(tmp_path):
 @pytest.mark.parametrize("name", markerset.names())
 def test_marker_sets_load(name):
   ms = markerset.load(name)
-  assert len(ms.PELVIS_LABELS) == 4 and len(ms.LABELS) >= 16
+  assert len(ms.PELVIS_LABELS) in (3, 4) and len(ms.LABELS) >= 16
+
+
+def test_sacral_marker_between_the_psis():
+  """Plug-in-Gait with SACR: the guess is the mid-point of the two PSIS guesses of the
+  standard set, on the generic placement and on MyoFullBody's hand-tuned one."""
+  from mocap2myo import landmarks, profile
+  std, sacr = markerset.load("plug_in_gait"), markerset.load("plug_in_gait_sacr")
+  assert sacr.PELVIS_LABELS == ("LASI", "RASI", "SACR") and "LPSI" not in sacr.LABELS
+  assert np.allclose(sacr.anat_world("SACR"), (std.anat_world("LPSI") + std.anat_world("RPSI")) / 2)
+  p = profile.load("myofullbody")
+  lm = landmarks.compute(p).landmarks
+  mid = (std.guess_world("LPSI", lm) + std.guess_world("RPSI", lm)) / 2
+  assert np.allclose(sacr.guess_world("SACR", lm), mid)
 
 
 def test_two_people_kept_apart(tmp_path):

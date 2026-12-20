@@ -3,7 +3,8 @@
   mocap2myo init [PROFILE.toml]          write a dataset profile from a few questions
   mocap2myo check [--dataset P]          what the pipeline would read, before it runs
   mocap2myo run [--dataset P] [...]      the stages, raw files to joint loads
-  mocap2myo export motion|c3d|viewer OUT motion clips for training, gap-filled C3D, viewer clips
+  mocap2myo export motion|c3d|viewer|subjects OUT  motion clips for training, gap-filled C3D, viewer clips,
+                                         each subject's scaled model with its markers and joint angles
   mocap2myo import bones-seed|amass|gait120 ...  a public dataset's download into study folders
   mocap2myo demo [DIR]                   one public walking trial end to end (~0.5 MB download)
   mocap2myo models [PROFILE ...]         fetch and build the models not in the repository
@@ -180,7 +181,7 @@ def cmd_demo(args):
       (raw / f).write_bytes(z.read(f"{DEMO_DIR_IN_ZIP}/{f}"))
       print(f"  {f} ({(raw / f).stat().st_size // 1024} kB)")
   args.dataset, args.root = str(_repo() / "datasets" / "moissenet2019.toml"), str(root)
-  args.start = args.only = None
+  args.start = args.stop = args.only = None
   args.trials, args.muscles, args.opensim, args.osim_python = [], False, False, None
   args.gpu, args.workers = False, None
   cmd_run(args)
@@ -206,6 +207,9 @@ def cmd_export(args):
     _py("pipeline/export_motion.py", env, [out, *args.trials, *opts])
   elif args.what == "c3d":
     _py("pipeline/export_c3d.py", env, [out, *args.trials])
+  elif args.what == "subjects":  # trials given: their subjects
+    subs = sorted({t.split(env.get("M2M_SUBJECT_SEP", "_"))[0] for t in args.trials}) if args.trials else []
+    _py("pipeline/export_subjects.py", env, [out, *subs])
   else:  # viewer: the model once, then one clip per trial
     trials = args.trials or solved
     _py("pipeline/export_viewer.py", env, ["model", out])
@@ -382,7 +386,7 @@ def main(argv=None):
   i.add_argument("profile", nargs="?")
   i.set_defaults(fn=cmd_init)
   e = sub.add_parser("export", parents=[common], help="motion clips for training, gap-filled C3D, viewer clips")
-  e.add_argument("what", choices=["motion", "c3d", "viewer"])
+  e.add_argument("what", choices=["motion", "c3d", "viewer", "subjects"])
   e.add_argument("out", help="output folder")
   e.add_argument("trials", nargs="*", help="only these trials (default: every solved trial)")
   e.add_argument("--fps", type=float, help="motion: the clips' rate (default M2M_EXPORT_FPS, 100)")
