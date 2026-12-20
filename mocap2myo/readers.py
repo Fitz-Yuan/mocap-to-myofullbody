@@ -175,7 +175,8 @@ def _plates(c, T, ratio, R, sign, min_fz):
   pfs = c["data"]["platform"]
   if not pfs:
     return None
-  F, M, CE, corners = [], [], [], []
+  F, M, corners = [], [], []
+  Fs, Ms, CEs = [], [], []  # per analog sample, for the check against ezc3d's centre of pressure
   for pf in pfs:
     if str(pf["unit_force"]).strip().lower() != "n":
       raise ValueError(f"force plate unit {pf['unit_force']!r}: only N is handled")
@@ -193,9 +194,12 @@ def _plates(c, T, ratio, R, sign, min_fz):
 
     F.append(frames(pf["force"]))
     M.append(frames(pf["moment"]) * mu)  # about the plate's surface centre (mean corners)
-    CE.append(frames(pf["center_of_pressure"]) * pu)
     corners.append(np.asarray(pf["corners"], float).T * pu)
-  F, M, CE = (np.stack(x, 1) @ R.T for x in (F, M, CE))  # [T, p, 3], world
+    Fs.append(np.asarray(pf["force"], float).T)
+    Ms.append(np.asarray(pf["moment"], float).T * mu)
+    CEs.append(np.asarray(pf["center_of_pressure"], float).T * pu)
+  F, M = (np.stack(x, 1) @ R.T for x in (F, M))  # [T, p, 3], world
+  Fs, Ms, CEs = (np.stack(x, 1) @ R.T for x in (Fs, Ms, CEs))  # [S, p, 3]
   corners = np.stack(corners) @ R.T  # [p, 4, 3]
   centre = corners.mean(1)
   # each plate's surface normal (pointing up) and in-plane axes
@@ -214,18 +218,26 @@ def _plates(c, T, ratio, R, sign, min_fz):
     s = 1.0 if not load.any() or np.nansum(Fn[load]) > 0 else -1.0
   else:
     s = float(sign)
-  F, M, Fn = s * F, s * M, s * Fn
-  with np.errstate(all="ignore"):
-    a = -np.einsum("tpi,pi->tp", M, v_) / Fn
-    b = np.einsum("tpi,pi->tp", M, u_) / Fn
-  cop = centre[None] + a[..., None] * u_[None] + b[..., None] * v_[None]
+  F, M = s * F, s * M
+
+  def cop_of(F, M):  # the point on the surface the force acts through (either sign)
+    with np.errstate(all="ignore"):
+      Fn = np.einsum("tpi,pi->tp", F, n_)
+      a = -np.einsum("tpi,pi->tp", M, v_) / Fn
+      b = np.einsum("tpi,pi->tp", M, u_) / Fn
+    return centre[None] + a[..., None] * u_[None] + b[..., None] * v_[None]
+
+  cop = cop_of(F, M)
   m_cop = M - np.cross(cop - centre[None], F)  # moment about the centre of pressure
   free = m_cop[..., 2]  # about the vertical through it
   off = ~(np.abs(F[..., 2]) >= min_fz)
   cop[off] = np.nan
   free[off] = np.nan
-  big = np.abs(F[..., 2]) > 10 * min_fz
-  chk = float(np.nanmax(np.linalg.norm(cop[big] - CE[big], axis=-1)) * 1e3) if big.any() else 0.0
+  # the convention check, sample by sample: a frame's centre of pressure (from the frame's mean
+  # force and moment) is not the mean of its samples' while the load changes fast (heel strike)
+  big = np.abs(Fs[..., 2]) > 10 * min_fz
+  chk = (float(np.nanmax(np.linalg.norm(cop_of(Fs, Ms)[big] - CEs[big], axis=-1)) * 1e3)
+         if big.any() else 0.0)
   return dict(force=F, cop=cop, free=free, corners=corners, sign=s, cop_check_mm=chk)
 
 

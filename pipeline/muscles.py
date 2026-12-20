@@ -152,12 +152,19 @@ def run(trial):
               seconds=round(time.time() - t0, 1), comps={})
   for c, k in enumerate(keys):
     ok = ~unc[:, c]
+    if not ok.any():  # the component is undetermined in every frame (e.g. no reliable ground reaction)
+      summ["comps"][k] = dict(determined_frames=0)
+      continue
     r, tau = res["reserve"][ok, c], target[ok, c]
     summ["comps"][k] = dict(net_p95=round(float(np.percentile(np.abs(tau), 95)), 1),
                             reserve_rms=round(float(np.sqrt(np.mean(r**2))), 2),
                             reserve_max=round(float(np.abs(r).max()), 1),
                             reserve_frames=round(float(np.mean(np.abs(r) > 1.0)), 4))
-  ok = ~unc.any(1)
+  some = ~unc.all(0)  # components determined somewhere in the trial
+  ok = ~unc[:, some].any(1) if some.any() else np.zeros(T, bool)
+  if not ok.any():
+    print(trial, f"{T} frames: no frame where the joint loads are determined", flush=True)
+    return trial, summ
   p95 = np.percentile(res["act"][ok], 95, axis=0)
   top = np.argsort(-p95)[:12]
   summ["act_p95_top"] = {so.names[np.where(so.use)[0][i]]: round(float(p95[i]), 3) for i in top}
@@ -165,10 +172,18 @@ def run(trial):
     cm, cs = out["L5S1_compression_muscles"][ok], kn["L5S1_compression"][ok]
     summ.update(L5S1_compression_muscles_p95=round(float(np.percentile(cm, 95)), 1),
                 L5S1_compression_single_muscle_p95=round(float(np.percentile(cs, 95)), 1))
-  worst = max(summ["comps"].items(), key=lambda kv: kv[1]["reserve_frames"])
+  worst = max(summ["comps"].items(), key=lambda kv: kv[1].get("reserve_frames", -1.0))
   print(trial, f"{T} frames, {summ['muscles_used']} muscles, {summ['seconds']} s; reserve > 1 N m in "
-        f"{100 * worst[1]['reserve_frames']:.1f} % of frames at worst ({worst[0]})", flush=True)
+        f"{100 * worst[1].get('reserve_frames', 0.0):.1f} % of frames at worst ({worst[0]})", flush=True)
   return trial, summ
+
+
+def run_kept(trial):
+  """run, with a trial the optimisation fails on recorded (its error) instead of stopping the others."""
+  try:
+    return run(trial)
+  except RuntimeError as e:
+    return trial, dict(error=str(e))
 
 
 def main():
@@ -178,7 +193,12 @@ def main():
   os.makedirs(config.MUSCLE_DIR, exist_ok=True)
   ctx = mp.get_context("spawn")
   with ctx.Pool(min(len(trials), config.workers()), initializer=init) as pool:
-    res = dict(pool.map(run, trials))
+    res = dict(pool.map(run_kept, trials))
+  failed = {t: r["error"] for t, r in res.items() if "error" in r}
+  if failed:
+    print(f"{len(failed)} of {len(trials)} trials without muscle forces:", flush=True)
+    for t, e in failed.items():
+      print(f"  {t}: {e}", flush=True)
   path = os.path.join(config.MUSCLE_DIR, "summary.json")
   old = json.load(open(path)) if os.path.exists(path) and sys.argv[1:] else {}
   json.dump(old | res, open(path, "w"), indent=1)
