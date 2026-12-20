@@ -1,0 +1,91 @@
+# Dataset profile: overground walking of able-bodied adults across the life span and of
+# stroke survivors, Van Criekinge et al. 2023, Scientific Data, doi:10.1038/s41597-023-02767-y
+# (data CC0, figshare collection doi:10.6084/m9.figshare.c.6503791).
+# This profile: able-bodied SUBJ118-138 and the 50 stroke survivors (LPSI / RPSI).
+# vancriekinge2023_sacr.toml: able-bodied SUBJ1-117, whose pelvis carries one sacral marker (SACR).
+#   mocap2myo run --dataset datasets/vancriekinge2023_psis.toml
+# Layout under <data>/ (the two profiles share raw/ and the subject table; each writes to its
+# own root):
+#   raw/                 the two C3D archives extracted (138_HealthyPiG.zip -> 138_HealthyPiG_10.05/
+#                        SUBJ<nn>/SUBJ<n> (<k>).c3d, (0) = static; 50_StrokePiG.zip -> 50_StrokePiG/...)
+#   anthropometrics.csv  datasets/vancriekinge2023_anthropometrics.csv of the repository: height, mass,
+#                        sex, age. Able-bodied: the authors' MAT structure (sub_char of Sub(i) = folder
+#                        SUBJi, checked by matching its foot-strike events to the C3D files'), not the
+#                        article's Supplementary Table 1, whose rows are in another order; SUBJ75's
+#                        height corrected (its Note). Stroke: Supplementary Table 2 (by TVC id).
+# Static trials: the walking trials' knee markers are not the static's (Plug-in-Gait's knee alignment
+# device, KAD): static_exclude below. Six statics are another subject's file (byte-identical to the
+# static in the neighbouring folder, whose walking trials it fits: SUBJ10/11, 44/45, 57/58, 67/68/69,
+# 119/120) and SUBJ100's has no pelvis markers: those subjects calibrate without a static (static_regex). The subjects' standing
+# pose is the static's Plug-in-Gait angles (static_pose): stroke survivors and older adults do not
+# stand upright.
+name = "vancriekinge2023_psis"
+description = """Able-bodied adults (SUBJ118-138 of 138) and 50 stroke survivors (19-85 years) \
+walking barefoot at their preferred speed over a 12 m walkway (three stroke survivors with a hand \
+held by a physiotherapist); Vicon, Plug-in-Gait full body, 100 Hz; four AMTI plates in the floor, \
+1 kHz; 14 EMG channels."""
+
+[paths]
+root = "~/data/vancriekinge2023/psis"   # outputs: raw_cache/, markers/, ik/, kin/
+raw_dir = "../raw"
+
+[input]
+input = "c3d"
+up = "z"                         # Vicon Nexus: Z-up (some statics lack the labels "auto" needs)
+units = ""                       # POINT:UNITS (mm)
+rate = "native"                  # 100 Hz
+# Plug-in-Gait's segment points (PELO, LFEA, ...) written as plain points: left out
+points_exclude = '(PEL|HED|TRX|[LR](FE|TI|FO|TO|CL|HU|RA|HN))[OALP]'
+analog = '.*'
+fp_sign = "auto"
+
+[naming]
+raw_trials = "*/*/*.c3d"
+# 138_HealthyPiG_10.05/SUBJ120/SUBJ120 (3).c3d -> SUBJ120_3; 50_StrokePiG/TVC04/BWA_6.c3d -> TVC04_6
+# (BWA6, BWA 06, BWA (6), BWA-6, bwa6, ...; TVC57's BWA.c3d -> TVC57_BWA; TVC47's BWA (0) is its static)
+trial_regex = '(138_HealthyPiG_10\.05|50_StrokePiG)/(?P<subject>SUBJ(11[89]|12\d|13[0-8])|TVC\d+)/(SUBJ\d+ \(|([Bb][Ww][Aa][ _(-]*)?0*)(?P<k>[1-9]\d*|BWA)\)?\.c3d'
+trial_name = "{subject}_{k}"
+trial_glob = "*_*"
+subject_sep = "_"
+raw_static = "*/*/*.c3d"
+static_regex = '(138_HealthyPiG_10\.05|50_StrokePiG)/(?P<subject>SUBJ(?!120/)(11[89]|12\d|13[0-8])|TVC\d+)/(SUBJ\d+ \(0\)|TVC-\d+ Cal \d+|BWA \(0\))\.c3d'
+static_name = "{subject}_static"
+
+[subjects]
+anthro = "csv"
+anthro_csv = "../anthropometrics.csv"
+anthro_columns = ["Subject", "Height", "Weight"]
+sex_column = "Sex"
+carried_column = ""
+marker_set = "plug_in_gait"
+
+[task]
+task = "none"
+
+[emg]
+# pipeline/validate/emg_compare.py: the 14 channels (Zerowire, SENIAM placement; the article names
+# "m. gastrocnemius" without the head: both heads) -> model muscles (MyoFullBody / MyoLeg names; the
+# erector spinae at L1-L5: iliocostalis and longissimus lumborum, MyoFullBody only) @ the net moment the
+# muscle acts in (baseline; "-" = the opposite sign)
+emg_map = ["Voltage.RERS=IL_L1_r+IL_L2_r+IL_L3_r+IL_L4_r+LTpL_L1_r+LTpL_L2_r+LTpL_L3_r+LTpL_L4_r+LTpL_L5_r@L5S1_ext",
+           "Voltage.RRF=recfem_r@knee_r_ext",
+           "Voltage.RVL=vaslat_r@knee_r_ext",
+           "Voltage.RST=semiten_r@-knee_r_ext",
+           "Voltage.RBF=bflh_r@-knee_r_ext",
+           "Voltage.RTA=tibant_r@-ankle_r_plantar",
+           "Voltage.RGAS=gasmed_r+gaslat_r@ankle_r_plantar",
+           "Voltage.LERS=IL_L1_l+IL_L2_l+IL_L3_l+IL_L4_l+LTpL_L1_l+LTpL_L2_l+LTpL_L3_l+LTpL_L4_l+LTpL_L5_l@L5S1_ext",
+           "Voltage.LRF=recfem_l@knee_l_ext",
+           "Voltage.LVL=vaslat_l@knee_l_ext",
+           "Voltage.LST=semiten_l@-knee_l_ext",
+           "Voltage.LBF=bflh_l@-knee_l_ext",
+           "Voltage.LTA=tibant_l@-ankle_l_plantar",
+           "Voltage.LGAS=gasmed_l+gaslat_l@ankle_l_plantar"]
+
+[ik]
+static = true
+static_markers = "legs"
+static_pose = "c3d"              # the standing pose Vicon measured in the static trial, not upright
+static_exclude = ["LKNE", "RKNE"]  # the static's knee markers are the KAD's
+ik_chart_switch = true           # as gait120.toml (Plug-in-Gait, barefoot walking)
+ik_floor = "trial"
