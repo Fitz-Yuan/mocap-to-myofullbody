@@ -379,7 +379,7 @@ class MarkerModel:
     jump (large root accelerations where the outlier set changed). With robust,
     `outlier` only marks 1-3 markers farther than it as NaN in the returned
     error (mislabels, as the re-solve; more = a bad solve, kept for the QA); the
-    solve is untouched. The 4 pelvis markers keep the squared loss (bony
+    solve is untouched. The pelvis markers keep the squared loss (bony
     landmarks on the root body, made rigid in the conversion): with their pull
     capped too, a deep stoop could leave the pelvis behind -- the hips ran to
     their 120 deg limit with the pelvis markers far off, then the fit snapped
@@ -567,7 +567,7 @@ STATIC_SEGMENTS_LEGS_ONLY = STATIC_SEGMENTS_LEGS[1:]
 
 def calibrate(mm, trials, n_frames=24, iters=5, prior=2.0, max_shift=0.06, seed=0,
               outlier=None, stand=None, flat=10.0, robust=None, static=None,
-              static_share=0.5, static_w=1.0, static_segments=None):
+              static_share=0.5, static_w=1.0, static_segments=None, static_pose=None):
   """Fit per-marker body offsets for one subject from several trials.
   robust: MarkerModel.solve (Cauchy marker loss instead of the outlier re-solve).
   max_shift: float or per-marker array [n] (m) bounding the move from the
@@ -584,7 +584,8 @@ def calibrate(mm, trials, n_frames=24, iters=5, prior=2.0, max_shift=0.06, seed=
   bent knee, and the dynamic frames alone can settle on bent knees / a tilted
   pelvis. With the static trial the quiet-standing knee is near 0 deg. "Near neutral":
   the profile's [ik] static_neutral joints toward the model's neutral pose (MyoFullBody:
-  hips, knees, ankles, subtalar at 0).
+  hips, knees, ankles, subtalar at 0), or toward static_pose ({joint: qpos}, the subject's
+  measured standing pose) for the joints it names.
   static_segments (optional): only markers on these canonical segments take their placement
   from the static frames (e.g. STATIC_SEGMENTS_LEGS); with all markers, the hand
   markers are fitted to the loose hanging wrists of the static pose."""
@@ -616,8 +617,12 @@ def calibrate(mm, trials, n_frames=24, iters=5, prior=2.0, max_shift=0.06, seed=
     wt = np.r_[wt, np.full(len(st), static_share / (1 - static_share) * n_dyn / max(len(st), 1))]
     # with the optional neck, the static trial also holds the neck near neutral: the head
     # markers' placement and the neck angles are not separable otherwise (as for the knees)
-    pidx = np.array([mm.free.index(j) for j in mm.static_neutral + (list(NECK) if mm.neck else [])])
-    posture = (pidx, mm.qref[mm.adr[pidx]], static_w)  # the neutral pose (MyoFullBody: 0)
+    held = mm.static_neutral + (list(NECK) if mm.neck else [])
+    pidx = np.array([mm.free.index(j) for j in held])
+    target = mm.qref[mm.adr[pidx]]  # the neutral pose (MyoFullBody: 0)
+    if static_pose:
+      target = np.array([static_pose.get(j, q) for j, q in zip(held, target)])
+    posture = (pidx, target, static_w)
   use_static = np.ones(len(LABELS), bool)
   if static_segments is not None:
     use_static = np.array([mm.ms.segment(l) in static_segments for l in LABELS])
@@ -907,7 +912,7 @@ def ik_trial(mm, P, smooth=0.05, restarts=8, seed=0, rate=None, contact=False,
   (NaN where a marker is missing or was rejected, see MarkerModel.solve).
 
   Unsolved frames have an all-NaN row in marker err (that is how to find them):
-  the frames before the first one with all 4 pelvis markers, and with
+  the frames before the first one with all pelvis markers, and with
   pelvis_gap="carry" every later frame with a pelvis marker missing. Their qpos is
   not left empty: the frames before the first solved one hold its pose, and a
   carried frame repeats the previous pose.

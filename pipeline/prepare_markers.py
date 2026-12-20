@@ -11,7 +11,7 @@ Input:
           M2M_ANTHRO=c3d the one read_raw.py collected from the C3D files)
 Output: <M2M_NPZ_DIR>/<trial>.npz, Z-up, metres, unscaled, at the recording's rate,
   readable by mocap2myo.ik.load_trial: markers [T, n, 3] (marker set order),
-  marker_labels, marker_set (its name), marker_rate, height_m, mass_kg, pelvis_fixed [T, 4] (rigid refill
+  marker_labels, marker_set (its name), marker_rate, height_m, mass_kg, pelvis_fixed [T, n pelvis markers] (rigid refill
   flags), mislabel_rejected [T, n], source ("tak", "c3d", "trc"), plus the task's
   fields (M2M_TASK; box_lift: the box pose, shelf, platform and floor,
   tasks/box_lift/box_fit.py), and from a C3D the force plates in the markers' world
@@ -28,10 +28,11 @@ Per trial: labels mapped onto the marker set (alias sets, head markers by
 position, if the set has head markers), mislabelled samples rejected, pelvis markers
 refilled as a rigid body.
 
-Pelvis: each frame's 4 pelvis markers are fitted to the subject's rigid pelvis
+Pelvis: each frame's 4 pelvis markers (two ASIS, two PSIS) are fitted to the subject's rigid pelvis
 template; a marker off by > PELVIS_TOL whose removal makes the other 3 consistent
 is replaced by its rigid reconstruction, and a single missing pelvis marker is
-reconstructed from the other 3. (Gap filling in Motive interpolates long ASIS gaps,
+reconstructed from the other 3. A marker set with 3 pelvis markers (one sacral
+marker for the two PSIS) is not refilled: 2 markers do not fix the pelvis. (Gap filling in Motive interpolates long ASIS gaps,
 e.g. while a carried box is against the belly, and can leave the cluster off rigid there.)
 
 What manual Motive processing adds to a raw take is mostly gap filling, which this
@@ -178,11 +179,14 @@ def body_markers(names, A):
 
 def assign_head(P, H):
   """Head markers by position: front / back and left / right of the head centre in
-  the pelvis heading (ASIS - PSIS, left = left - right ASIS), best of all orders
+  the pelvis heading (ASIS - PSIS or sacrum, left = left - right ASIS), best of all orders
   (layout: the marker set's head role). Returns the [T, h, 3] columns in ms.HEAD_LABELS
   order and that order."""
-  lasi, rasi, lpsi, rpsi = (P[:, k] for k in ms.PELVIS)
-  fwd = (lasi + rasi - lpsi - rpsi)[:, :2]
+  lasi, rasi, *back = (P[:, k] for k in ms.PELVIS)  # back: L / R PSIS, or the sacral marker
+  fwd = lasi + rasi
+  for b in back:
+    fwd = fwd - b * (2 / len(back))
+  fwd = fwd[:, :2]
   left = (lasi - rasi)[:, :2]
   ok = ~np.isnan(fwd[:, 0]) & ~np.isnan(left[:, 0]) & ~np.isnan(H[..., 0]).any(1)
   fw = fwd[ok] / np.linalg.norm(fwd[ok], axis=1, keepdims=True)
@@ -212,9 +216,9 @@ def place_head(P, H):
 
 
 def pelvis_template(X):
-  """Rigid template [4, 3] of the pelvis markers X [T, 4, 3]: the mean of the frames where
-  all four are seen and their six distances stay within 5 mm of the medians (fitted onto
-  the first of them); None when no frame qualifies."""
+  """Rigid template [n, 3] of the pelvis markers X [T, n, 3]: the mean of the frames where
+  all are seen and their distances stay within 5 mm of the medians (fitted onto the first
+  of them); None when no frame qualifies."""
   ok = ~np.isnan(X).any((1, 2))
   if not ok.any():
     return None
@@ -230,7 +234,7 @@ def pelvis_template(X):
 
 def static_pelvis_template(subj):
   """The pelvis template from the subject's static trial, or None without one. Used when a
-  trial never shows the four pelvis markers together (e.g. a hip belt worn over them)."""
+  trial never shows the pelvis markers together (e.g. a hip belt worn over them)."""
   name = f"static/{config.static_name(subj)}"
   if not os.path.exists(os.path.join(config.CACHE_DIR, name + ".npz")):
     return None
@@ -247,7 +251,9 @@ def fix_pelvis(P, fallback=None):
   idx = ms.PELVIS
   X = P[:, idx]
   ok = ~np.isnan(X).any((1, 2))
-  fixed = np.zeros((len(P), 4), bool)
+  fixed = np.zeros((len(P), len(idx)), bool)
+  if len(idx) < 4:  # a refill needs 3 others to place the pelvis
+    return P, fixed
   tmpl = pelvis_template(X)
   if tmpl is None:
     tmpl = fallback() if fallback is not None else None

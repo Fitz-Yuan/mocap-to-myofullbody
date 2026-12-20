@@ -488,6 +488,17 @@ MAX_GAP_S = float(_env("M2M_MAX_GAP_S", 0.2))
 STATIC = _flag("M2M_STATIC", "0")
 STATIC_SHARE = float(_env("M2M_STATIC_SHARE", 0.5))
 STATIC_W = float(_env("M2M_STATIC_W", 1.0))
+# the pose the static trial's joints are pulled toward (weight M2M_STATIC_W): "neutral" = the
+# model's neutral pose (hips, knees and ankles at 0: the subject stands upright); "c3d" = the
+# subject's own standing pose as the static trial's C3D model outputs measured it (Vicon
+# Plug-in-Gait: LHipAngles, LKneeAngles): hip and knee flexion, for subjects who do not stand
+# upright (after a stroke, in old age); the other joints stay neutral (pipeline/solve_ik.py,
+# STATIC_POSE_C3D). A static trial without them falls back to neutral.
+STATIC_POSE = _choice("M2M_STATIC_POSE", "neutral", ("neutral", "c3d"))
+# markers of the static trial that are not the trials' markers, left out of its frames (comma
+# separated labels): with a knee alignment device (Plug-in-Gait's KAD) the static trial's knee
+# markers are the device's, 1-3 cm from where the knee markers of the trials sit
+STATIC_EXCLUDE = tuple(l.strip() for l in _env("M2M_STATIC_EXCLUDE", "").split(",") if l.strip())
 # "legs": the static trial places only pelvis / leg markers (arm and trunk markers
 # from the trials alone); "legs_only": leg markers only (pelvis from the trials);
 # "all": every marker
@@ -496,6 +507,13 @@ STATIC_MARKERS = _choice("M2M_STATIC_MARKERS", "legs", ("legs", "legs_only", "al
 # markers on footwear (TOE on the toe box) can sit further from their landmark than the
 # 6 cm cap of the other markers allows with the flat-foot calibration -> 10 cm
 FOOT_CAP = float(_env("M2M_FOOT_CAP", 0.10))
+# ... and any other marker (not "loose", not "foot"): the bony-landmark markers. 6 cm leaves
+# the pelvis tilt and the knee angle of the static pose free within ~20 deg (then the static
+# trial's near-neutral joints decide them, M2M_STATIC_W). A marker palpated on the skin over a
+# bony landmark sits within ~2.5 cm of it (RMS spread of palpated landmarks 6-21 mm within and
+# 13-25 mm between examiners, Della Croce et al. 1999, Med Biol Eng Comput 37:155) when the
+# model's landmarks are the subject's (M2M_SCALE=segments)
+MARKER_CAP = float(_env("M2M_MARKER_CAP", 0.06))
 FLAT_W = float(_env("M2M_FLAT_W", 30.0))
 # a subject with no static trial and no standing: calibrate the feet on mid-stance frames, one
 # foot flat (solve_ik.standing_frames)

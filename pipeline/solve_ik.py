@@ -18,7 +18,7 @@ Output: <M2M_IK_DIR>/<subject>_offsets.npz, <trial>.npz with
   qpos [T, nq] (scaled-subject frame: markers x scale, model not scaled; with
   M2M_SCALE=segments the subject's own frame, scale 1, on the subject's model),
   marker_err [T, n] (m; NaN = marker missing or rejected), unsolved_frames [T] bool
-  (frames the IK did not solve: before the first frame with all four pelvis markers,
+  (frames the IK did not solve: before the first frame with all its pelvis markers,
   or no marker at all; their qpos repeats a solved pose and marker_err is all NaN),
   unsolved (their count), scale, rate, labels, joint_names, model (the model file),
   model_profile, marker_set and the settings; with M2M_NECK=1 also neck_qpos [T, 3] and
@@ -56,6 +56,7 @@ STATIC_SHARE = config.STATIC_SHARE
 STATIC_W = config.STATIC_W
 STATIC_MARKERS = config.STATIC_MARKERS
 FOOT_CAP = config.FOOT_CAP
+MARKER_CAP = config.MARKER_CAP
 FLAT_W = config.FLAT_W
 MID_STANCE = config.CALIB_MID_STANCE
 # Stage B on the GPU (mocap2myo/ik_gpu.py, needs torch with CUDA and warp): "gpu" solves
@@ -75,12 +76,13 @@ if IK_DEVICE not in ("cpu", "gpu"):
 # around other equipment on the back and abdomen) and the head markers (on a band):
 # a 6 cm cap for every marker pinned them, so
 # these may move up to 15 cm ("loose" in the marker set), foot markers (on footwear,
-# TOE on the toe box; "foot") FOOT_CAP (M2M_FOOT_CAP, 10 cm), the others 6 cm.
+# TOE on the toe box; "foot") FOOT_CAP (M2M_FOOT_CAP, 10 cm), the others MARKER_CAP
+# (M2M_MARKER_CAP, 6 cm).
 
 
 def max_shift(ms):
   """Calibration cap per marker (m) from the marker set's groups."""
-  return np.where(ms.LOOSE, 0.15, np.where(ms.FOOT, FOOT_CAP, 0.06))
+  return np.where(ms.LOOSE, 0.15, np.where(ms.FOOT, FOOT_CAP, MARKER_CAP))
 
 
 def standing_frames(loaded, ms, per_trial=12, seed=0, min_s=0.3, mid_stance=False):
@@ -122,6 +124,9 @@ def standing_frames(loaded, ms, per_trial=12, seed=0, min_s=0.3, mid_stance=Fals
   return (np.array(out), sides) if out else None
 
 
+STATIC_SOURCE = {}  # subject -> where static_frames took its frames from
+
+
 def static_frames(subj, loaded, mm, n=10):
   """[n, n_markers, 3] quietest frames of the subject's static trial (scaled like
   the trials), else quiet upright standing frames from its trials."""
@@ -139,10 +144,61 @@ def static_frames(subj, loaded, mm, n=10):
     idx = np.arange(len(P))
     src = "quiet standing in the trials (no static trial)"
   out = P[idx[:: max(1, len(idx) // n)][:n]]
+  unknown = [l for l in config.STATIC_EXCLUDE if l not in mm.ms.LABELS]
+  if unknown:
+    print(f"  ! M2M_STATIC_EXCLUDE: {unknown} not in the marker set {mm.ms.key}", flush=True)
+  gone = [l for l in mm.ms.LABELS if l in config.STATIC_EXCLUDE]
+  if gone and src == "static trial":  # not the trials' markers (M2M_STATIC_EXCLUDE)
+    out = out.copy()
+    out[:, [mm.ms.LABELS.index(l) for l in gone]] = np.nan
+    src += f" without {', '.join(gone)}"
+  STATIC_SOURCE[subj] = src
   print(f"  {subj} static frames: {len(out)} from {src}", flush=True)
   if not len(out):
     print(f"  ! {subj}: no static trial and no quiet standing in the trials: the calibration has no "
           "standing pose, so the joint angles may be offset (record a few seconds of standing still)", flush=True)
+  return out
+
+
+# M2M_STATIC_POSE=c3d: the angles taken from the static trial's model outputs, as
+# profile [angles] name -> (C3D point without the side letter, axis). Hip and knee flexion only: both
+# Plug-in-Gait and the model define them by the joint centres, so their zeros agree. Plug-in-Gait's ankle
+# zero is its foot axis, heel marker to toe marker (it moves with where they sit), and its frontal and
+# transverse angles carry its hip-centre regression and knee-axis errors: those joints stay neutral.
+STATIC_POSE_C3D = {"hip_flex": ("HipAngles", 0), "knee_flex": ("KneeAngles", 0)}
+
+
+def static_pose(subj, mm):
+  """M2M_STATIC_POSE=c3d: {joint: qpos (rad)} of the subject's standing pose from its static
+  trial's model outputs (the median over the trial; the profile's [angles] give the joints and
+  signs), or None (neutral: the setting is "neutral", or the static trial has no such outputs)."""
+  if config.STATIC_POSE != "c3d":
+    return None
+  from mocap2myo.readers import strip_prefix
+  f = os.path.join(config.CACHE_DIR, "static", f"{config.static_name(subj)}.npz")
+  z = np.load(f) if os.path.exists(f) else None
+  out = {}
+  if z is not None and "other_labels" in z.files:
+    labels = [strip_prefix(str(l)) for l in z["other_labels"]]
+    units = [str(u).strip().lower() for u in z["other_units"]] if "other_units" in z.files else []
+    for side, S in (("l", "L"), ("r", "R")):
+      for name, (lab, ax) in STATIC_POSE_C3D.items():
+        a = mm.profile.angle(f"{name}_{side}")
+        if a is None or a[0] not in mm.static_neutral or f"{S}{lab}" not in labels:
+          continue
+        k = labels.index(f"{S}{lab}")
+        v = z["other_data"][:, k, ax].astype(np.float64)
+        v = v[np.isfinite(v) & (v != 0)]
+        if len(v) < 5:
+          continue
+        rad = k < len(units) and units[k].startswith("rad")
+        out[a[0]] = a[1] * float(np.median(v) if rad else np.radians(np.median(v)))
+  if not out:
+    print(f"  ! {subj}: M2M_STATIC_POSE=c3d but its static trial has no joint angles: "
+          "calibrated on the neutral standing pose", flush=True)
+    return None
+  print(f"  {subj} static pose from the C3D: "
+        + ", ".join(f"{j} {np.degrees(q):+.1f}" for j, q in sorted(out.items())), flush=True)
   return out
 
 
@@ -217,7 +273,15 @@ def calib(subj):
   from mocap2myo import ik as mk
   f = os.path.join(OUT, f"{subj}_offsets.npz")
   if os.path.exists(f):
-    config.check_scale(f, np.load(f))
+    z = np.load(f)
+    config.check_scale(f, z)
+    now = dict(static_pose=config.STATIC_POSE, static_exclude=",".join(config.STATIC_EXCLUDE),
+               marker_cap=config.MARKER_CAP)
+    was = dict(static_pose=str(z["static_pose"]) if "static_pose" in z.files else "neutral",
+               static_exclude=str(z["static_exclude"]) if "static_exclude" in z.files else "",
+               marker_cap=float(z["marker_cap"]) if "marker_cap" in z.files else 0.06)
+    if now != was:
+      raise SystemExit(f"{f}: calibrated with {was}, the settings now are {now}: delete it to calibrate again")
     return subj, "cached"
   mm = config.marker_model(neck=config.NECK)
   if config.SCALE == "segments":
@@ -241,9 +305,11 @@ def calib(subj):
   trials = [P for P, _ in loaded]
   static = static_frames(subj, loaded, mm) if STATIC else None
   stand = standing_frames(loaded, mm.ms, mid_stance=MID_STANCE and (static is None or not len(static)))
+  # the measured standing pose belongs to the static trial: not without it
+  pose = static_pose(subj, mm) if STATIC_SOURCE.get(subj, "").startswith("static trial") else None
   off = mk.calibrate(mm, trials, n_frames=40, iters=8, max_shift=max_shift(mm.ms),
                      outlier=OUTLIER, stand=stand, flat=FLAT_W,
-                     static=static,
+                     static=static, static_pose=pose,
                      static_share=STATIC_SHARE, static_w=STATIC_W,
                      static_segments={"legs": mk.STATIC_SEGMENTS_LEGS,
                                       "legs_only": mk.STATIC_SEGMENTS_LEGS_ONLY}.get(STATIC_MARKERS))
@@ -260,6 +326,9 @@ def calib(subj):
            static_frames=-1 if static is None else len(static),
            static_source="static trial" if os.path.exists(os.path.join(NPZ, "static", f"{subj}.npz")) else "trials",
            static_share=STATIC_SHARE, static_w=STATIC_W, static_markers=STATIC_MARKERS,
+           static_pose=config.STATIC_POSE, static_exclude=",".join(config.STATIC_EXCLUDE),
+           marker_cap=config.MARKER_CAP, static_pose_joints=np.array(sorted(pose or {}), dtype=str),
+           static_pose_q=np.array([pose[j] for j in sorted(pose or {})], dtype=float),
            neck=config.NECK, model_profile=mm.profile.name, marker_set=mm.ms.key,
            active=mm.active, calib_trials=np.array(names), calib_upright=config.CALIB_UPRIGHT, **extra)
   os.replace(f[:-4] + ".part.npz", f)

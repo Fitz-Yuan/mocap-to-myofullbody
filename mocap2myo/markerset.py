@@ -19,7 +19,8 @@ from its bones. A marker set file:
                      else 6 cm.
   [roles]            head = {label = [front, left]} (head markers: low weight, never
                      rejected as mislabels, assigned by position; may be empty), pelvis =
-                     [L ASIS, R ASIS, L PSIS, R PSIS] (root fit and rigid refill), heel /
+                     [L ASIS, R ASIS, L PSIS, R PSIS] or [L ASIS, R ASIS, sacral marker]
+                     (root fit; the rigid refill needs the four), heel /
                      toe = {l, r} (stance and flat-foot calibration), ankles (quiet-standing
                      detection), prefer (when two take labels map onto one marker)
   [aliases.<name>]   other naming schemes of the same markers: take label -> marker label

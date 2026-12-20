@@ -171,7 +171,7 @@ def check_markers(labels):
     bad(f"several people in this take ({', '.join(shared)}): their markers share names; leave all but one "
         f"out, e.g. points_exclude = '{'|'.join(x + ':.*' for x in shared[1:])}' in the profile (M2M_POINTS_EXCLUDE)")
   pel = [l for l in ms.PELVIS_LABELS if l not in mapped]
-  if len(pel) > 1:
+  if len(ms.PELVIS_LABELS) - len(pel) < 3:
     bad(f"pelvis markers missing: {pel} (the IK needs at least 3 of {ms.PELVIS_LABELS})")
 
 

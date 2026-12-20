@@ -109,11 +109,27 @@ def c3d_cycle(trial, rate, side):
   for lb, cx, tt in zip(lab, ctx, tm):
     if cx == side:
       t.setdefault(lb.replace(" ", ""), []).append(int(round((tt - start) * rate)))
-  if not ("FootStrike1" in t and "FootStrike2" in t):
+  if "FootStrike1" in t and "FootStrike2" in t:
+    a, b = t["FootStrike1"][0], t["FootStrike2"][0]
+    off = [x for x in t.get("FootOff", []) if a < x < b]
+    return [[a, b]], (100.0 * (off[0] - a) / (b - a) if off else None)
+  # unnumbered "Foot Strike" events (Vicon Nexus): every two consecutive strikes of the side are a cycle
+  st = sorted(t.get("FootStrike", []))
+  cyc = [[a, b] for a, b in zip(st, st[1:]) if a >= 0 and b > a]
+  if not cyc:
     return [], None
-  a, b = t["FootStrike1"][0], t["FootStrike2"][0]
-  off = [x for x in t.get("FootOff", []) if a < x < b]
-  return [[a, b]], (100.0 * (off[0] - a) / (b - a) if off else None)
+  offs = [100.0 * (o[0] - a) / (b - a) for a, b in cyc for o in [[x for x in t.get("FootOff", []) if a < x < b]] if o]
+  return cyc, (float(np.mean(offs)) if offs else None)
+
+
+def channel_side(pattern, fallback):
+  """"Right" / "Left": the side of a channel's model muscles (names ending _r / _l), else fallback."""
+  names = re.findall(r"[A-Za-z0-9.\-_]+", pattern.replace("\\", ""))
+  if names and all(n.endswith("_r") for n in names):
+    return "Right"
+  if names and all(n.endswith("_l") for n in names):
+    return "Left"
+  return fallback
 
 
 def model_side(S, pattern):
@@ -147,9 +163,11 @@ def compare(trial, S, E, chans, cmap, cycles, shift, kn=None, base=None):
   E = emg.shift(E, int(round(shift)))
   res, prof = {}, {}
   lags = np.arange(-LAG_CMP, LAG_CMP + 1)
+  all_cycles = cycles
   for ch in chans:
     if ch not in cmap:
       continue
+    cycles = all_cycles.get(ch, []) if isinstance(all_cycles, dict) else all_cycles  # per channel: its side's
     e = E[:, chans.index(ch)]
     a, used = (None, []) if cmap[ch] is None else model_side(S, cmap[ch])
     row = dict(muscles=used)
@@ -233,10 +251,16 @@ def main():
         continue
       chans, E = got
       side = "Right" if all(c.startswith("R_") for c in cmap) else "Left"
-      cycles, off = c3d_cycle(trial, rate, side)
+      sides = {ch: channel_side(pat, side) if pat else side for ch, pat in cmap.items()}
+      if len(set(sides.values())) == 1:  # one side: that side's cycles for every channel
+        cycles, off = c3d_cycle(trial, rate, next(iter(sides.values())))
+      else:  # channels on both sides: each channel on its side's cycles
+        per = {sd: c3d_cycle(trial, rate, sd) for sd in set(sides.values())}
+        cycles = {ch: per[sd][0] for ch, sd in sides.items()}
+        off = {sd: v[1] for sd, v in per.items()}
     lag = take_lag(S, kn, E, chans, ref) if ref else 0.0
     data[trial] = (S, E, chans, cycles, lag, off)
-    print(trial, f"{len(cycles)} cycles", f"take lag {lag * 1000 / rate:.0f} ms" if lag is not None else "take lag: none", flush=True)
+    print(trial, f"{len(cycles) if not isinstance(cycles, dict) else sum(map(len, cycles.values()))} cycles", f"take lag {lag * 1000 / rate:.0f} ms" if lag is not None else "take lag: none", flush=True)
   lags = [v[4] for v in data.values() if v[4] is not None]
   common = float(np.median(lags)) if ref and lags else 0.0
   results, profiles, shifts = {}, {}, {}

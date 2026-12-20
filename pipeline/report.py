@@ -72,10 +72,23 @@ frame_max_med_mm, the median frame's RMS and largest marker error (OpenSim's gui
 40 mm); flips, the share of frames with a joint faster than 15 rad/s; limb_lost_s, the longest stretch
 in which the IK lost an arm or a leg (2+ of its markers over 6 cm off); lomo_med_mm, leave-one-marker-
 out prediction error (validate/lomo.py); stand_knee_deg / stand_hip_deg, knee and hip flexion in
-quiet standing (worse side); calib_stand, standing frames in the subject's calibration (0: no static
+quiet standing (worse side; with M2M_STATIC_POSE=c3d, their difference from the subject's measured
+standing pose); calib_stand, standing frames in the subject's calibration (0: no static
 trial and no quiet standing, so the angles may be offset). "-": not computed; "n/a": not measurable in
 this trial (e.g. no quiet standing). Limits and reasons: the documentation, Quality checks.
 """
+
+
+def standing_reference(m, subject):
+  """{qpos address: rad} of the subject's measured standing pose (M2M_STATIC_POSE=c3d, stored with its
+  calibration by pipeline/solve_ik.py); empty: upright (the model's neutral pose, 0)."""
+  f = os.path.join(IKD, f"{subject}_offsets.npz")
+  if not os.path.exists(f):
+    return {}
+  z = np.load(f)
+  if "static_pose_joints" not in z.files:
+    return {}
+  return {int(m.jnt_qposadr[m.joint(str(j)).id]): float(q) for j, q in zip(z["static_pose_joints"], z["static_pose_q"])}
 
 
 def main():
@@ -108,8 +121,11 @@ def main():
     gaps[gaps == 1.0] = 0.0
     Q = K["qpos"].astype(np.float64)
     st = mk.standing(Pall, float(D["marker_rate"]), ms=ms)[:len(Q)]
-    med = lambda a: float(np.degrees(adr[a][1] * np.nanmedian(Q[:len(st)][st, adr[a][0]])) if adr[a][1] != 1
-                          else np.degrees(np.nanmedian(Q[:len(st)][st, adr[a][0]])))
+    # the subject's measured standing pose (M2M_STATIC_POSE=c3d) replaces upright as the reference
+    ref = standing_reference(m, config.subject_of(n))
+    med = lambda a: float(np.degrees(adr[a][1] * (np.nanmedian(Q[:len(st)][st, adr[a][0]]) - ref.get(adr[a][0], 0.0)))
+                          if adr[a][1] != 1
+                          else np.degrees(np.nanmedian(Q[:len(st)][st, adr[a][0]]) - ref.get(adr[a][0], 0.0)))
     with warnings.catch_warnings():  # no quiet standing in the trial: NaN ("n/a")
       warnings.simplefilter("ignore", RuntimeWarning)
       knee = max(med(f"knee_flex_{s}") for s in "rl")
