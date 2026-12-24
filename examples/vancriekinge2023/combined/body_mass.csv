@@ -1,0 +1,189 @@
+Subject,Height,Weight,Sex,Age,Group,Lesion,Note,RecordedWeight,MassSource
+SUBJ01,158,62.2,M,86,able-bodied,,,63.6,static plates
+SUBJ02,150,76.0,F,85,able-bodied,,,77.9,static plates
+SUBJ03,151,67.2,F,85,able-bodied,,,68.9,static plates
+SUBJ04,162.5,67.5,M,84,able-bodied,,,69.6,static plates
+SUBJ05,145,49.2,F,84,able-bodied,,,50.1,static plates
+SUBJ06,169.5,78.9,M,83,able-bodied,,,79.6,static plates
+SUBJ07,155.5,61.7,F,82,able-bodied,,,62.4,static plates
+SUBJ08,160,70.8,F,82,able-bodied,,,72.4,static plates
+SUBJ09,171,85.3,M,82,able-bodied,,,87.3,static plates
+SUBJ10,162,71.0,M,81,able-bodied,,,72.6,static plates
+SUBJ11,170,75.7,M,81,able-bodied,,,75.7,recorded (no static plate data)
+SUBJ12,189,98.5,M,80,able-bodied,,,100.9,static plates
+SUBJ13,154,68.6,F,80,able-bodied,,,70,static plates
+SUBJ14,175.5,85.4,M,80,able-bodied,,,87.1,static plates
+SUBJ15,161,72.6,F,79,able-bodied,,,74.1,static plates
+SUBJ16,175,84.5,M,77,able-bodied,,,86.4,static plates
+SUBJ17,177,87.6,M,77,able-bodied,,,89.8,static plates
+SUBJ18,183,85.9,M,77,able-bodied,,,87.9,static plates
+SUBJ19,175,76.9,M,76,able-bodied,,,79.2,static plates
+SUBJ20,142,76.1,F,75,able-bodied,,,77.97,static plates
+SUBJ21,166.5,86.0,M,75,able-bodied,,,88.5,static plates
+SUBJ22,158.5,71.0,F,74,able-bodied,,,72.1,static plates
+SUBJ23,154.5,80.5,F,74,able-bodied,,,83,static plates
+SUBJ24,160.5,62.4,F,73,able-bodied,,,64,static plates
+SUBJ25,159.5,59.6,F,73,able-bodied,,,61,static plates
+SUBJ26,160.5,67.6,F,72,able-bodied,,,69.1,static plates
+SUBJ27,156,73.6,F,72,able-bodied,,,74.9,static plates
+SUBJ28,158.5,60.0,F,72,able-bodied,,,61.3,static plates
+SUBJ29,161,63.2,M,71,able-bodied,,,64.8,static plates
+SUBJ30,172.5,80.6,M,71,able-bodied,,,82.7,static plates
+SUBJ31,179.5,79.6,M,70,able-bodied,,,82.2,static plates
+SUBJ32,165.5,74.5,M,69,able-bodied,,,76.4,static plates
+SUBJ33,183,89.8,M,67,able-bodied,,,91.8,static plates
+SUBJ34,169,72.4,M,67,able-bodied,,,73.8,static plates
+SUBJ35,161.5,53.3,F,66,able-bodied,,,54.5,static plates
+SUBJ36,163.5,56.9,F,66,able-bodied,,,56.9,recorded (no static plate data)
+SUBJ37,164.5,66.8,F,65,able-bodied,,,68.6,static plates
+SUBJ38,175,93.3,M,65,able-bodied,,,95.3,static plates
+SUBJ39,158,73.9,F,64,able-bodied,,,75.3,static plates
+SUBJ40,155,80.4,F,64,able-bodied,,,82.3,static plates
+SUBJ41,177,93.2,M,62,able-bodied,,,95,static plates
+SUBJ42,156.5,78.6,F,62,able-bodied,,,80.4,static plates
+SUBJ43,161.5,79.3,F,61,able-bodied,,,79.3,recorded (no static plate data)
+SUBJ44,158,64.3,F,60,able-bodied,,,65.5,static plates
+SUBJ45,171,68.5,M,60,able-bodied,,,68.5,recorded (no static plate data)
+SUBJ46,174,86.1,M,60,able-bodied,,,58.9,static plate; walking 87.5; the recorded 58.9 is a Nexus session template's value
+SUBJ47,164.5,83.1,F,60,able-bodied,,,85.2,static plates
+SUBJ48,151.5,59.5,F,59,able-bodied,,,61.6,static plates
+SUBJ49,166,62.9,F,59,able-bodied,,,64.4,static plates
+SUBJ50,171.5,75.8,M,58,able-bodied,,,78.5,static plates
+SUBJ51,183.5,94.2,M,58,able-bodied,,,96.5,static plates
+SUBJ52,164,57.2,F,57,able-bodied,,,58.3,static plates
+SUBJ53,158,60.5,F,57,able-bodied,,,61.9,static plates
+SUBJ54,163.5,56.8,F,55,able-bodied,,,58.2,static plates
+SUBJ55,168.5,65.5,M,55,able-bodied,,,66.8,static plates
+SUBJ56,179.5,64.2,M,55,able-bodied,,,66.3,static plates
+SUBJ57,167.5,56.3,F,54,able-bodied,,,57.3,static plates
+SUBJ58,178,89.8,M,53,able-bodied,,,89.8,recorded (no static plate data)
+SUBJ59,177,86.9,M,53,able-bodied,,,89,static plates
+SUBJ60,176.5,67.1,M,53,able-bodied,,,68.5,static plates
+SUBJ61,165.5,70.5,F,53,able-bodied,,,72,static plates
+SUBJ62,158,52.2,F,52,able-bodied,,,53.3,static plates
+SUBJ63,156,60.5,F,52,able-bodied,,,62,static plates
+SUBJ64,163,55.7,F,51,able-bodied,,,56.8,static plates
+SUBJ65,168.5,49.5,F,50,able-bodied,,,50.7,static plates
+SUBJ66,188.5,79.2,M,50,able-bodied,,,80.1,static plates
+SUBJ67,167,80.8,M,49,able-bodied,,,80.8,recorded (no static plate data)
+SUBJ68,168,67.7,F,49,able-bodied,,,69.2,static plates
+SUBJ69,181.5,80.1,M,49,able-bodied,,,80.1,recorded (no static plate data)
+SUBJ70,160,65.5,F,48,able-bodied,,,66.9,static plates
+SUBJ71,178,94.3,M,48,able-bodied,,,96.5,static plates
+SUBJ72,188,77.3,M,48,able-bodied,,,79.6,static plates
+SUBJ73,152.5,46.7,F,46,able-bodied,,,47.5,static plates
+SUBJ74,175,75.0,M,45,able-bodied,,,76.6,static plates
+SUBJ75,162.2,68.8,F,45,able-bodied,,"recorded 191.5 cm contradicts its leg length (83 cm, ratio 0.43 vs median 0.535) and its head-band height while walking (147.6 cm): height from the head-band height + the healthy median offset (14.5 cm)",70.4,static plates
+SUBJ76,147.5,54.1,F,44,able-bodied,,,55.1,static plates
+SUBJ77,158.5,68.2,F,44,able-bodied,,,69.9,static plates
+SUBJ78,167.5,77.2,M,44,able-bodied,,,79.1,static plates
+SUBJ79,165.5,78.9,F,44,able-bodied,,,80.6,static plates
+SUBJ80,177.5,97.4,M,44,able-bodied,,,99.6,static plates
+SUBJ81,175,91.5,F,44,able-bodied,,,93.7,static plates
+SUBJ82,175.5,71.1,M,43,able-bodied,,,74,static plates
+SUBJ83,153.5,48.2,F,42,able-bodied,,,49.6,static plates
+SUBJ84,153.5,56.9,F,41,able-bodied,,,58.1,static plates
+SUBJ85,172,106.0,F,40,able-bodied,,,108.6,static plates
+SUBJ86,166.5,70.8,F,39,able-bodied,,,72.8,static plates
+SUBJ87,192,100.1,M,37,able-bodied,,,102.5,static plates
+SUBJ88,183,153.0,M,36,able-bodied,,,157.1,static plates
+SUBJ89,173.5,63.0,M,36,able-bodied,,,65.4,static plates
+SUBJ90,176.5,74.0,M,36,able-bodied,,,75.8,static plates
+SUBJ91,170,61.0,F,34,able-bodied,,,62,static plates
+SUBJ92,182,76.2,M,34,able-bodied,,,77.6,static plates
+SUBJ93,171.5,58.7,F,34,able-bodied,,,60.2,static plates
+SUBJ94,157.5,57.0,F,33,able-bodied,,,59.2,static plates
+SUBJ95,160.5,68.0,F,33,able-bodied,,,69.8,static plates
+SUBJ96,179.5,82.1,M,33,able-bodied,,,83.8,static plates
+SUBJ97,191,94.3,M,33,able-bodied,,,96.4,static plates
+SUBJ98,177.5,67.2,F,32,able-bodied,,,67.9,static plates
+SUBJ99,178,75.6,M,32,able-bodied,,,77.4,static plates
+SUBJ100,167.5,57.5,F,31,able-bodied,,,57.5,recorded (no static plate data)
+SUBJ101,167,63.4,F,30,able-bodied,,,65.4,static plates
+SUBJ102,173,112.3,M,29,able-bodied,,,114.5,static plates
+SUBJ103,169,70.3,F,28,able-bodied,,,71.4,static plates
+SUBJ104,177,83.1,M,27,able-bodied,,,84.6,static plates
+SUBJ105,170.5,73.2,M,27,able-bodied,,,75.5,static plates
+SUBJ106,180.5,84.9,M,27,able-bodied,,,87.1,static plates
+SUBJ107,178,66.5,F,26,able-bodied,,,68.2,static plates
+SUBJ108,171,56.5,F,25,able-bodied,,,57.9,static plates
+SUBJ109,170.5,61.7,F,25,able-bodied,,,64.9,static plates
+SUBJ110,164.5,63.8,F,25,able-bodied,,,66.7,static plates
+SUBJ111,173.5,61.6,F,24,able-bodied,,,63.2,static plates
+SUBJ112,176.5,73.8,M,24,able-bodied,,,75.5,static plates
+SUBJ113,185,79.6,M,24,able-bodied,,,81.6,static plates
+SUBJ114,184,81.7,M,24,able-bodied,,,83.8,static plates
+SUBJ115,158,55.5,F,24,able-bodied,,,56.2,static plates
+SUBJ116,159,62.5,F,21,able-bodied,,,64.6,static plates
+SUBJ117,167,64.2,F,21,able-bodied,,,66.1,static plates
+SUBJ118,153,72.0,F,83,able-bodied,,,74.1,static plates
+SUBJ119,164.5,80.9,M,79,able-bodied,,,83.3,static plates
+SUBJ120,175.5,85.9,M,55,able-bodied,,,85.9,recorded (no static plate data)
+SUBJ121,156.5,46.8,F,55,able-bodied,,,48,static plates
+SUBJ122,166,65.0,F,54,able-bodied,,,66.9,static plates
+SUBJ123,160.5,62.1,F,51,able-bodied,,,63.8,static plates
+SUBJ124,173,70.2,M,50,able-bodied,,,72,static plates
+SUBJ125,172.5,76.8,M,42,able-bodied,,,79,static plates
+SUBJ126,164.5,69.0,F,36,able-bodied,,,70.9,static plates
+SUBJ127,177,86.2,M,30,able-bodied,,,88.9,static plates
+SUBJ128,183,63.0,M,30,able-bodied,,,64.7,static plates
+SUBJ129,185,74.2,M,30,able-bodied,,,76.2,static plates
+SUBJ130,171,99.7,M,28,able-bodied,,,102.4,static plates
+SUBJ131,164,64.7,F,25,able-bodied,,,66.5,static plates
+SUBJ132,163,63.1,F,24,able-bodied,,,64.6,static plates
+SUBJ133,173,62.6,M,23,able-bodied,,,63.7,static plates
+SUBJ134,162.5,63.1,F,23,able-bodied,,,64.8,static plates
+SUBJ135,181,100.9,M,22,able-bodied,,,104,static plates
+SUBJ136,162.5,59.6,F,22,able-bodied,,,61.1,static plates
+SUBJ137,170,75.5,F,22,able-bodied,,,77.5,static plates
+SUBJ138,167.5,66.5,M,21,able-bodied,,,68.4,static plates
+TVC03,171,65.0,M,58,stroke,L,,67,static plates
+TVC04,158.5,66.8,F,77,stroke,R,,68,static plates
+TVC05,160,61.3,F,47,stroke,R,,65,static plate; walking 59.4
+TVC06,175.5,103.8,M,49,stroke,R,,106,static plates
+TVC08,174,84.6,M,71,stroke,R,,88,static plates
+TVC09,166.5,75.6,M,81,stroke,R,,78,static plates
+TVC10,150,50.4,F,67,stroke,R,,52,static plates
+TVC11,180,59.1,F,55,stroke,R,,60,static plates
+TVC12,165,75.8,M,71,stroke,L,,77,static plates
+TVC13,180,80.8,M,77,stroke,R,,83,static plates
+TVC14,178.5,69.6,M,73,stroke,R,,82,static plate; walking 72.6
+TVC15,170,77.3,M,72,stroke,L,,80,static plates
+TVC16,161,56.2,F,54,stroke,R,,58,static plates
+TVC17,169,67.4,M,70,stroke,L,,80,walking (no static plate data; 3 best stances 65.0-67.6): less certain
+TVC19,179,70.1,M,60,stroke,R,,71,static plates
+TVC20,172,58.2,M,44,stroke,L,,59,static plates
+TVC21,173,71.1,F,50,stroke,R,,72,static plates
+TVC22,170,81.8,F,58,stroke,L,,83,static plates
+TVC23,167,70.0,F,39,stroke,R,,70,"recorded: static off the plates, one stance only: unchecked"
+TVC24,169,79.2,M,77,stroke,R,,83,static plates
+TVC25,158,81.4,F,84,stroke,L,,84,static plates
+TVC26,165,63.7,F,68,stroke,L,,64,static plates
+TVC27,170,67.6,M,69,stroke,L,,69,static plates
+TVC28,180,88.5,M,62,stroke,R,,95,static plate; walking 87.1
+TVC29,170,58.0,F,72,stroke,L,,58,recorded: static partly off the plates; walking 58.2
+TVC30,168,97.4,M,72,stroke,L,,99,static plates
+TVC32,179,76.4,M,52,stroke,R,,80,static plates
+TVC33,189,83.1,M,63,stroke,L,,85,static plates
+TVC34,167,72.8,M,80,stroke,R,,76,static plates
+TVC35,167,45.2,M,72,stroke,R,,54,main static plate (a second plate reads 35 kg more); walking 44.5
+TVC36,166,63.4,M,41,stroke,R,,65,static plates
+TVC37,172,52.9,M,72,stroke,R,,53,static plates
+TVC38,173,61.0,M,72,stroke,R,,61,recorded: static off the plates; walking 60.2
+TVC39,179,82.9,M,65,stroke,L,,86,static plates
+TVC40,181,65.7,M,19,stroke,L,,67,static plates
+TVC41,153,48.8,F,53,stroke,L,,50,static plates
+TVC42,172,56.5,M,75,stroke,R,,54,static plates
+TVC43,171,82.3,M,84,stroke,R,,80,static plates
+TVC46,183,64.2,M,52,stroke,R,,68,static plate; walking 63.8
+TVC47,163,60.2,F,81,stroke,L,,62,static plates
+TVC48,169,49.6,M,75,stroke,R,,51,static plates (one foot mostly on a second plate); walked with a hand held
+TVC49,170,66.8,M,73,stroke,R,,70,static plates
+TVC51,164,78.7,M,46,stroke,R,,81,static plates
+TVC52,165,72.2,M,62,stroke,R,,73,static plates
+TVC53,180,57.8,M,76,stroke,R,,63,static plates; walking 56.8
+TVC54,180,62.9,M,85,stroke,R,,65,static plates
+TVC55,173,68.1,F,75,stroke,R,,70,static plates
+TVC57,180,95.3,M,55,stroke,L,,104,static plate; walking 95.5
+TVC58,164,77.5,F,59,stroke,R,,76,static plates
+TVC60,163,54.8,F,46,stroke,L,,55,static plates

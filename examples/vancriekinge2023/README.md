@@ -26,3 +26,4 @@ Dataset specifics:
 | summarize_retargeting.py | summary and figure vs Vicon |
 | drop_fingers.py | export without finger joints (Myodyssey's model) |
 | compare_emg.py, summarize_emg.py, plot_emg_profiles.py | Myodyssey and static-optimisation activations vs EMG |
+| [combined/](combined/README.md) | models with per-segment lengths and body mass, and the run on them |
