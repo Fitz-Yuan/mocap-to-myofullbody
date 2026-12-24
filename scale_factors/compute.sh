@@ -9,6 +9,7 @@ PY=${PY:-$Z/../.venv/bin/python}
 for v in $(compgen -e M2M_ || true); do unset "$v"; done   # only the profiles' settings
 export PYTHONPATH=$Z/code PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 [ -e "$OUT" ] && { echo "$OUT exists: give a new folder"; exit 1; }
+cd "$Z/code"   # python -m takes the current folder first: not the repository's own mocap2myo
 "$PY" -m mocap2myo.cli import vancriekinge2023 "$RAW" "$OUT"
 mkdir -p "$OUT/scale"
 for g in healthy stroke; do

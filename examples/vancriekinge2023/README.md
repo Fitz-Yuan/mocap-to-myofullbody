@@ -10,6 +10,7 @@ VC_DATA=~/data/vancriekinge2023 MYODYSSEY_REPO=... MYODYSSEY_PY=... MYODYSSEY_CK
 ```
 
 `VC_DATA/raw/`: the figshare archives `138_HealthyPiG.zip` and `50_StrokePiG.zip` extracted.
+Also needed: `mocap2myo models myoleg` (the MyoLeg model) and `pip install matplotlib` (the figures).
 
 Dataset specifics:
 - SUBJ1-117 wear one sacral marker instead of LPSI / RPSI: `datasets/vancriekinge2023_sacr.toml` with

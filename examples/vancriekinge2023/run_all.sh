@@ -16,7 +16,7 @@ W=${WORKERS:-12}
 STEP=${1:-all}
 cd "$REPO"
 export OMP_NUM_THREADS=1
-[ -f "$D/anthropometrics.csv" ] || cp datasets/vancriekinge2023_anthropometrics.csv "$D/"
+[ -f "$D/anthropometrics.csv" ] || cp datasets/vancriekinge2023_anthropometrics.csv "$D/anthropometrics.csv"
 
 run_version() {  # version model group: every stage (no repair), comparisons, muscles, EMG, subject models, clips
   local v=$1 model=$2 g=$3 root=$D/final/$1/${2}_$3
