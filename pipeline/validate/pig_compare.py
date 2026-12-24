@@ -55,8 +55,8 @@ def vicon(cache, label, axis):
 
 
 # a trial whose plates measure a vertical force above this (body weights) is left out of the moment and power
-# comparison: walking peaks at ~1.2 body weights (this dataset: median 1.25, 99th percentile 1.47), running 2.5-3
-MAX_PLATE_BW = 3.0
+# comparison (M2M_PIG_MAX_BW; 0: none is)
+MAX_PLATE_BW = config.PIG_MAX_BW
 
 
 def clean(K, side, n):
@@ -96,7 +96,7 @@ def compare(trial):
   if K is not None and "plates_fz" in K.files and np.isfinite(K["plates_fz"]).any():
     W = (float(K["body_kg"]) + float(K["extra_kg"])) * 9.81
     peak = float(np.nanmax(np.abs(K["plates_fz"]))) / W
-    if peak > MAX_PLATE_BW:  # a vertical force no walking produces: the plate channels are broken
+    if MAX_PLATE_BW and peak > MAX_PLATE_BW:  # more than the task can produce: the plate channels are broken
       out["plates_implausible_bw"] = round(peak, 1)
       K = None
   if K is not None:
