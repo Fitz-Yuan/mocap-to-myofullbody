@@ -26,6 +26,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pipeline import config  # noqa: E402
+from pipeline.kinetics import model_mass  # noqa: E402
 from mocap2myo import scaling  # noqa: E402
 
 
@@ -52,7 +53,8 @@ def export(subj, out):
   off = cal["offsets"].astype(np.float64) * f
   d = os.path.join(out, subj)
   os.makedirs(d, exist_ok=True)
-  scaling.write_mjcf(mm.profile, sc, os.path.join(d, "model.xml"), markers=(mm.ms, off, active))
+  scaling.write_mjcf(mm.profile, sc, os.path.join(d, "model.xml"), markers=(mm.ms, off, active),
+                     mass_of=model_mass(subj, mm.profile))
   sc.save(os.path.join(d, "scale.json"))
   with open(os.path.join(d, "markers.csv"), "w", newline="") as fh:
     w = csv.writer(fh)

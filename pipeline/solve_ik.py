@@ -319,9 +319,10 @@ def calib(subj):
   extra = {}
   if config.SCALE == "segments":
     from mocap2myo import scaling
+    from pipeline.kinetics import model_mass
     extra["scale_mode"] = config.SCALE
     scaling.write_mjcf(mm.profile, mm.scaling, os.path.join(OUT, f"{subj}_model.xml"),
-                       markers=(mm.ms, off, mm.active))
+                       markers=(mm.ms, off, mm.active), mass_of=model_mass(subj, mm.profile))
   np.savez(f[:-4] + ".part.npz", offsets=off, labels=np.array(mm.ms.LABELS), static=STATIC,
            static_frames=-1 if static is None else len(static),
            static_source="static trial" if os.path.exists(os.path.join(NPZ, "static", f"{subj}.npz")) else "trials",

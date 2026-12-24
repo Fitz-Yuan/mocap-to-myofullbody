@@ -48,7 +48,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from pipeline import config  # noqa: E402  (first: it selects the model and marker set)
-from pipeline.kinetics import fill_unsolved, unsolved_frames  # noqa: E402
+from pipeline.kinetics import fill_unsolved, kin_of, unsolved_frames  # noqa: E402
 from mocap2myo import kinetics, muscles  # noqa: E402
 
 KIN = None
@@ -57,7 +57,8 @@ LEGS = ("hip", "knee", "ankle")
 
 def init():
   global KIN
-  KIN = kinetics.Kinetics(config.marker_model())
+  if config.SCALE != "segments":  # segments: each subject's own model (run)
+    KIN = kinetics.Kinetics(config.marker_model())
 
 
 def matched_joints(kn):
@@ -92,7 +93,10 @@ def uncertain(kn, joints, comps):
 
 
 def run(trial):
+  global KIN
   t0 = time.time()
+  if config.SCALE == "segments":  # muscle paths and moment arms of the subject's model, as in kinetics.py
+    KIN = kin_of(config.subject_of(trial))
   K = np.load(os.path.join(config.IK_DIR, f"{trial}.npz"))
   kn = np.load(os.path.join(config.KIN_DIR, f"{trial}.npz"))
   scale, rate = float(K["scale"]), float(K["rate"])

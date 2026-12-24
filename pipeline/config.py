@@ -630,6 +630,14 @@ KIN_SPLIT = _choice("M2M_KIN_SPLIT", "lever", ("lever", "vpp"))
 # 6.7-8.1 % in the tables). The total ground force and the leg moments in stance barely
 # change between them; L5/S1 does, with the trunk's share. mocap2myo.kinetics.bsip_factors
 KIN_BSIP = _choice("M2M_KIN_BSIP", "deleva", ("deleva", "dempster", "model"))
+# the inverse dynamics' body mass: "plates" (default): the static trial's force plates where they read within 0.8-1.25
+# of the anthropometrics' mass, else that mass; "table": always the anthropometrics' mass (a table already checked)
+BODY_MASS = _choice("M2M_BODY_MASS", "plates", ("plates", "table"))
+# masses in the subject models that are written out (<subject>_model.xml, export subjects): "model" (default: the
+# model's own, whatever the subject weighs) or "subject": the body mass and segment masses the inverse dynamics
+# uses (kinetics.py body_mass, M2M_KIN_BSIP), the inertias with them (helper bodies under 10 g keep
+# their placeholder inertias, which kinetics.py leaves out)
+MODEL_MASS = _choice("M2M_MODEL_MASS", "model", ("model", "subject"))
 # Mass while recorded, if the subjects wore equipment (a backpack, a measuring system):
 # a column of the anthropometrics CSV with the total mass; the
 # difference to the body mass is lumped at CARRIED_BODY's centre of mass. "" = none.
