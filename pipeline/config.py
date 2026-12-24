@@ -691,6 +691,12 @@ MUSCLE_SCALE = _choice("M2M_MUSCLE_SCALE", "none", ("none", "mass"))
 # validate/emg_compare.py: EMG channel -> model muscles, "channel=muscle+muscle,..." (C3D
 # analog labels; a task with its own EMG reader brings its own map)
 EMG_MAP = _env("M2M_EMG_MAP", "")
+# validate/pig_compare.py: a trial whose plates measure a vertical force above this many body weights is left out of
+# the moments and powers (broken plate channels); 0: no limit. Walking peaks at ~1.2, running 2.5-3, jumps and
+# landings higher: raise it for those
+PIG_MAX_BW = float(_env("M2M_PIG_MAX_BW", 3.0))
+if not PIG_MAX_BW >= 0:
+  raise SystemExit(f"M2M_PIG_MAX_BW={PIG_MAX_BW}: expected >= 0 body weights (0: no limit)")
 
 
 # --- validation inputs ---------------------------------------------------------
