@@ -1,0 +1,178 @@
+{
+ "mode": "segments",
+ "model_profile": "myofullbody",
+ "marker_set": "plug_in_gait_sacr",
+ "height_m": 1.815,
+ "model_height_m": 1.72,
+ "uniform": 1.055233,
+ "factors": {
+  "pelvis": [
+   1.055233,
+   1.055233,
+   1.055233
+  ],
+  "torso": [
+   1.055233,
+   1.055233,
+   1.055233
+  ],
+  "thigh": [
+   1.01418,
+   1.01418,
+   1.01418
+  ],
+  "shank": [
+   1.024753,
+   1.024753,
+   1.024753
+  ],
+  "foot": [
+   1.055233,
+   1.055233,
+   1.055233
+  ],
+  "upper_arm": [
+   0.949143,
+   0.949143,
+   0.949143
+  ],
+  "forearm": [
+   1.041654,
+   1.041654,
+   1.041654
+  ],
+  "hand": [
+   1.055233,
+   1.055233,
+   1.055233
+  ],
+  "head": [
+   1.055233,
+   1.055233,
+   1.055233
+  ]
+ },
+ "how": {
+  "pelvis": "uniform (its markers are missing or not on this model)",
+  "torso": "uniform (its markers are missing or not on this model)",
+  "thigh": "measured (one factor, joint centres)",
+  "shank": "measured (one factor, joint centres)",
+  "foot": "uniform (its markers are missing or not on this model)",
+  "upper_arm": "measured (one factor, joint centres)",
+  "forearm": "measured (one factor, joint centres)",
+  "hand": "uniform (its markers are missing or not on this model)",
+  "head": "uniform (no marker pair)"
+ },
+ "pairs": [
+  {
+   "group": "thigh",
+   "axis": "all",
+   "joint_centres": [
+    "hip_l",
+    "knee_l"
+   ],
+   "subject_m": 0.4143,
+   "model_m": 0.4044,
+   "ratio": 1.0243
+  },
+  {
+   "group": "thigh",
+   "axis": "all",
+   "joint_centres": [
+    "hip_r",
+    "knee_r"
+   ],
+   "subject_m": 0.4061,
+   "model_m": 0.4044,
+   "ratio": 1.004
+  },
+  {
+   "group": "shank",
+   "axis": "all",
+   "joint_centres": [
+    "knee_l",
+    "ankle_l"
+   ],
+   "subject_m": 0.4109,
+   "model_m": 0.4001,
+   "ratio": 1.027
+  },
+  {
+   "group": "shank",
+   "axis": "all",
+   "joint_centres": [
+    "knee_r",
+    "ankle_r"
+   ],
+   "subject_m": 0.4091,
+   "model_m": 0.4001,
+   "ratio": 1.0225
+  },
+  {
+   "group": "upper_arm",
+   "axis": "all",
+   "joint_centres": [
+    "shoulder_l",
+    "elbow_l"
+   ],
+   "subject_m": 0.2744,
+   "model_m": 0.2907,
+   "ratio": 0.9438
+  },
+  {
+   "group": "upper_arm",
+   "axis": "all",
+   "joint_centres": [
+    "shoulder_r",
+    "elbow_r"
+   ],
+   "subject_m": 0.2775,
+   "model_m": 0.2907,
+   "ratio": 0.9545
+  },
+  {
+   "group": "forearm",
+   "axis": "all",
+   "joint_centres": [
+    "elbow_l",
+    "wrist_l"
+   ],
+   "subject_m": 0.2674,
+   "model_m": 0.2581,
+   "ratio": 1.0361
+  },
+  {
+   "group": "forearm",
+   "axis": "all",
+   "joint_centres": [
+    "elbow_r",
+    "wrist_r"
+   ],
+   "subject_m": 0.2703,
+   "model_m": 0.2581,
+   "ratio": 1.0472
+  }
+ ],
+ "axes": [
+  "lateral",
+  "anterior",
+  "superior"
+ ],
+ "joint_centres": [
+  "ankle_l",
+  "ankle_r",
+  "elbow_l",
+  "elbow_r",
+  "hip_l",
+  "hip_r",
+  "knee_l",
+  "knee_r",
+  "shoulder_l",
+  "shoulder_r",
+  "wrist_l",
+  "wrist_r"
+ ],
+ "source": "quiet standing in the trials",
+ "joint_centres_from": "Plug-in-Gait, trials",
+ "scaled_model_height_m": 1.784
+}

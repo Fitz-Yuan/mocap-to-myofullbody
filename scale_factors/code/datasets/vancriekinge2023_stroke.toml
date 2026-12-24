@@ -1,0 +1,72 @@
+# Dataset profile: 50 stroke survivors (19-85 y, 14-139 days after the stroke) walking barefoot at their
+# preferred speed without aids, Van Criekinge et al. 2023, Scientific Data 10:852,
+# doi:10.1038/s41597-023-02767-y (data CC0, figshare doi:10.6084/m9.figshare.c.6503791.v1: 50_StrokePiG.zip).
+#   mocap2myo import vancriekinge2023 SRC OUT          (writes OUT/stroke/ with this profile)
+#   mocap2myo run --dataset OUT/stroke/stroke.toml
+# Layout under root (written by the importer, mocap2myo/vancriekinge2023.py): raw/TVC<n>/TVC<n>_BWA<k>.c3d
+# (the walking trials), raw/static/TVC<n>_static.c3d, anthropometrics.csv (Subject, Height cm, Weight kg,
+# Sex, from the article's Supplementary Table 2), subjects.csv. Three subjects (TVC48, 51, 54) held the
+# physiotherapist's hand.
+# Marker set: Plug-in-Gait full body with LPSI / RPSI. The static trials were taken with a knee alignment
+# device (LKAX, LKD1, LKD2): their knee markers are virtual ones Nexus placed from it, not the walking
+# trials' knee markers (2-6 cm apart in several subjects).
+name = "vancriekinge2023_stroke"
+description = """50 stroke survivors walking barefoot at the preferred speed; Vicon Nexus, Plug-in-Gait \
+full body, 100 Hz; four AMTI plates in the walkway, 1 kHz; 14 EMG channels; static trials with a knee \
+alignment device; the Plug-in-Gait outputs (angles, joint centres, moments) in every C3D."""
+
+[paths]
+root = "."
+raw_dir = "raw"
+
+[input]
+input = "c3d"
+up = "auto"                      # Vicon: Z-up
+units = ""                       # POINT:UNITS (mm)
+rate = "native"                  # 100 Hz
+# Plug-in-Gait's segment points (joint centres) and centre of mass kept apart with the model outputs
+points_exclude = '(PEL|HED|TRX|[LR](FE|TI|FO|TO|CL|HU|RA|HN))[OALP]|CentreOfMass(Floor)?'
+analog = '.*'
+fp_sign = "auto"
+
+[naming]
+raw_trials = "TVC*/*.c3d"
+trial_regex = '(?P<subject>TVC\d+)/(?P=subject)_BWA\w*\.c3d'
+trial_name = "{stem}"            # TVC21_BWA4
+trial_glob = "TVC*_*"
+subject_sep = "_"
+raw_static = "static/*.c3d"
+static_regex = 'static/(?P<subject>TVC\d+)_static\.c3d'
+static_name = "{subject}_static"
+
+[subjects]
+anthro = "csv"
+anthro_csv = "anthropometrics.csv"
+anthro_columns = ["Subject", "Height", "Weight"]
+sex_column = "Sex"
+carried_column = ""
+marker_set = "plug_in_gait"
+
+[task]
+task = "none"
+
+[ik]
+static = true
+static_markers = "legs"
+# the static trial checked against the walking trials (pipeline/solve_ik.py static_check): markers that sat
+# elsewhere in it (the stroke statics' virtual knee markers of the knee alignment device, markers put back
+# after they fell off) are not placed from it, and a static of another subject is not used
+static_check = true
+# the model scaled to each subject (mocap2myo/scaling.py): the thigh, shank, upper arm and forearm by the
+# distances between the joint centres Plug-in-Gait computed in the static trial from the subject's measured
+# knee, ankle, elbow and wrist widths; the pelvis width by the ASIS markers, the foot and hand by their
+# markers; the pelvis depth and height and the trunk length by the subject's height (their markers, ASIS,
+# sacrum and C7, sit on soft tissue that differs between people: scaled by them, the hip centres sat 2-3 cm
+# too low and the model 4-6 cm too tall). Chosen on 13 able-bodied subjects against Plug-in-Gait's joint
+# centres, Harrington et al.'s 2007 hip centres and the measured heights (pipeline/validate/pig_accuracy.py)
+scale = "segments"
+scale_jc = "static"
+scale_uniform = ["pelvis.anterior", "pelvis.superior", "torso.superior"]
+# subjects whose static trial Nexus processed with another subject's measurements (written by the importer):
+# their joint centres from the walking trials
+scale_jc_trials_for = "scale_jc_from_trials.txt"

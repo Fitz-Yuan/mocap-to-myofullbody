@@ -1,0 +1,312 @@
+{
+ "mode": "segments",
+ "model_profile": "myofullbody",
+ "marker_set": "plug_in_gait_sacr",
+ "height_m": 1.795,
+ "model_height_m": 1.72,
+ "uniform": 1.043605,
+ "factors": {
+  "pelvis": [
+   1.193357,
+   1.043605,
+   1.043605
+  ],
+  "torso": [
+   1.251295,
+   1.15073,
+   1.043605
+  ],
+  "thigh": [
+   1.046741,
+   1.046741,
+   1.046741
+  ],
+  "shank": [
+   1.150376,
+   1.150376,
+   1.150376
+  ],
+  "foot": [
+   1.07223,
+   1.07223,
+   1.07223
+  ],
+  "upper_arm": [
+   0.93758,
+   0.93758,
+   0.93758
+  ],
+  "forearm": [
+   1.104888,
+   1.104888,
+   1.104888
+  ],
+  "hand": [
+   0.896477,
+   0.896477,
+   0.896477
+  ],
+  "head": [
+   1.043605,
+   1.043605,
+   1.043605
+  ]
+ },
+ "how": {
+  "pelvis": {
+   "lateral": "measured",
+   "anterior": "uniform (kept)",
+   "superior": "uniform (kept)"
+  },
+  "torso": {
+   "lateral": "measured",
+   "anterior": "geometric mean of the measured axes",
+   "superior": "uniform (kept)"
+  },
+  "thigh": "measured (one factor, joint centres)",
+  "shank": "measured (one factor, joint centres)",
+  "foot": "measured (one factor)",
+  "upper_arm": "measured (one factor, joint centres)",
+  "forearm": "measured (one factor, joint centres)",
+  "hand": "measured (one factor)",
+  "head": "uniform (no marker pair)"
+ },
+ "pairs": [
+  {
+   "group": "pelvis",
+   "axis": "lateral",
+   "markers": [
+    "LASI",
+    "RASI"
+   ],
+   "subject_m": 0.2983,
+   "model_m": 0.25,
+   "ratio": 1.1934
+  },
+  {
+   "group": "pelvis",
+   "axis": "anterior",
+   "markers": [
+    "LASI",
+    "SACR"
+   ],
+   "subject_m": 0.238,
+   "model_m": 0.2031,
+   "ratio": 1.172
+  },
+  {
+   "group": "pelvis",
+   "axis": "anterior",
+   "markers": [
+    "RASI",
+    "SACR"
+   ],
+   "subject_m": 0.2308,
+   "model_m": 0.2031,
+   "ratio": 1.1365
+  },
+  {
+   "group": "torso",
+   "axis": "superior",
+   "markers": [
+    "C7",
+    "SACR"
+   ],
+   "subject_m": 0.5139,
+   "model_m": 0.4856,
+   "ratio": 1.0582
+  },
+  {
+   "group": "torso",
+   "axis": "lateral",
+   "markers": [
+    "LSHO",
+    "RSHO"
+   ],
+   "subject_m": 0.4254,
+   "model_m": 0.34,
+   "ratio": 1.2513
+  },
+  {
+   "group": "thigh",
+   "axis": "all",
+   "joint_centres": [
+    "hip_l",
+    "knee_l"
+   ],
+   "subject_m": 0.4251,
+   "model_m": 0.4044,
+   "ratio": 1.0512
+  },
+  {
+   "group": "thigh",
+   "axis": "all",
+   "joint_centres": [
+    "hip_r",
+    "knee_r"
+   ],
+   "subject_m": 0.4215,
+   "model_m": 0.4044,
+   "ratio": 1.0423
+  },
+  {
+   "group": "shank",
+   "axis": "all",
+   "joint_centres": [
+    "knee_l",
+    "ankle_l"
+   ],
+   "subject_m": 0.4601,
+   "model_m": 0.4001,
+   "ratio": 1.1499
+  },
+  {
+   "group": "shank",
+   "axis": "all",
+   "joint_centres": [
+    "knee_r",
+    "ankle_r"
+   ],
+   "subject_m": 0.4605,
+   "model_m": 0.4001,
+   "ratio": 1.1509
+  },
+  {
+   "group": "foot",
+   "axis": "all",
+   "markers": [
+    "LHEE",
+    "LTOE"
+   ],
+   "subject_m": 0.204,
+   "model_m": 0.1903,
+   "ratio": 1.072
+  },
+  {
+   "group": "foot",
+   "axis": "all",
+   "markers": [
+    "RHEE",
+    "RTOE"
+   ],
+   "subject_m": 0.2041,
+   "model_m": 0.1903,
+   "ratio": 1.0725
+  },
+  {
+   "group": "upper_arm",
+   "axis": "all",
+   "joint_centres": [
+    "shoulder_l",
+    "elbow_l"
+   ],
+   "subject_m": 0.2737,
+   "model_m": 0.2907,
+   "ratio": 0.9415
+  },
+  {
+   "group": "upper_arm",
+   "axis": "all",
+   "joint_centres": [
+    "shoulder_r",
+    "elbow_r"
+   ],
+   "subject_m": 0.2714,
+   "model_m": 0.2907,
+   "ratio": 0.9337
+  },
+  {
+   "group": "forearm",
+   "axis": "all",
+   "joint_centres": [
+    "elbow_l",
+    "wrist_l"
+   ],
+   "subject_m": 0.2873,
+   "model_m": 0.2581,
+   "ratio": 1.1129
+  },
+  {
+   "group": "forearm",
+   "axis": "all",
+   "joint_centres": [
+    "elbow_r",
+    "wrist_r"
+   ],
+   "subject_m": 0.2831,
+   "model_m": 0.2581,
+   "ratio": 1.0969
+  },
+  {
+   "group": "hand",
+   "axis": "all",
+   "markers": [
+    "LWRA",
+    "LFIN"
+   ],
+   "subject_m": 0.0933,
+   "model_m": 0.1172,
+   "ratio": 0.7961
+  },
+  {
+   "group": "hand",
+   "axis": "all",
+   "markers": [
+    "RWRA",
+    "RFIN"
+   ],
+   "subject_m": 0.09,
+   "model_m": 0.1172,
+   "ratio": 0.7684
+  },
+  {
+   "group": "hand",
+   "axis": "all",
+   "markers": [
+    "LWRB",
+    "LFIN"
+   ],
+   "subject_m": 0.1244,
+   "model_m": 0.1222,
+   "ratio": 1.0179
+  },
+  {
+   "group": "hand",
+   "axis": "all",
+   "markers": [
+    "RWRB",
+    "RFIN"
+   ],
+   "subject_m": 0.1226,
+   "model_m": 0.1222,
+   "ratio": 1.0035
+  }
+ ],
+ "axes": [
+  "lateral",
+  "anterior",
+  "superior"
+ ],
+ "joint_centres": [
+  "ankle_l",
+  "ankle_r",
+  "elbow_l",
+  "elbow_r",
+  "hip_l",
+  "hip_r",
+  "knee_l",
+  "knee_r",
+  "shoulder_l",
+  "shoulder_r",
+  "wrist_l",
+  "wrist_r"
+ ],
+ "source": "static trial",
+ "joint_centres_from": "Plug-in-Gait, static trial",
+ "static_check": {
+  "dropped": [],
+  "rejected": false,
+  "max_mm": {}
+ },
+ "scaled_model_height_m": 1.8387
+}
