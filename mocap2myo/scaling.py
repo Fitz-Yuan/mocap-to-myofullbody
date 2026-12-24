@@ -481,6 +481,18 @@ def write_mjcf(profile, sc, path, markers=None, mass_of=None):
       b.iquat = m.body_iquat[i].tolist()
       b.ialt.type = mujoco.mjtOrientation.mjORIENTATION_QUAT
       b.fullinertia = [np.nan, 0, 0, 0, 0, 0]
+  # a body whose inertia sits on the triangle inequality (A + B = C: the lumbar bodies) can end up beyond it once
+  # the file rounds the values: it then does not load, or balanceinertia makes it a sphere's. C a little smaller
+  for i, b in enumerate(spec.bodies):
+    I = np.array(b.inertia if mass_of is not None else m.body_inertia[i], float)
+    k = int(I.argmax())
+    lim = (I.sum() - I[k]) * (1 - 2e-5)
+    if i and I[k] > lim > 0:
+      I[k] = lim
+      b.explicitinertial, b.mass, b.inertia = True, b.mass if mass_of is not None else float(m.body_mass[i]), I.tolist()
+      b.ipos, b.iquat = m.body_ipos[i].tolist(), m.body_iquat[i].tolist()
+      b.ialt.type = mujoco.mjtOrientation.mjORIENTATION_QUAT
+      b.fullinertia = [np.nan, 0, 0, 0, 0, 0]
   if markers is not None:
     ms, off, active = markers
     for l, o, a in zip(ms.LABELS, off, active):
