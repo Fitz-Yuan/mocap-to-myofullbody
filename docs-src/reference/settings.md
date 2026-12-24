@@ -50,6 +50,8 @@ Every `M2M_*` setting and `IK_WORKERS` is read in `pipeline/config.py`; `MYOFULL
 | `M2M_KIN_FILTER_PLATES` | `1` | force plates low-passed like the motion (Kristianslund et al. 2012) |
 | `M2M_KIN_SPLIT` | `lever` | double support off the plates: `lever` rule, or `vpp` (contact detection and the virtual pivot point) |
 | `M2M_KIN_BSIP` | `deleva` | segment masses: `deleva` (de Leva 1996), `dempster` (Dempster / Winter), `model` |
+| `M2M_BODY_MASS` | `plates` | body mass of the inverse dynamics: `plates` (the static trial's force plates when they read within 0.8-1.25 of the table) or `table` (always the anthropometrics) |
+| `M2M_MODEL_MASS` | `model` | masses in the subject models written out: `model` (the model's own) or `subject` (the body and segment masses the inverse dynamics uses) |
 | `M2M_MUSCLE_DIR`, `M2M_MUSCLE_JOINTS`, `M2M_MUSCLE_RESERVE` | `kin/muscles/`, `auto`, `1.0` | muscle forces: output, the matched joints, the reserve torques' scale (N m) |
 | `M2M_MUSCLE_WEIGHT`, `M2M_MUSCLE_FV`, `M2M_MUSCLE_PASSIVE` | `none`, `1`, `1` | the cost's weighting (`volume`), force–velocity, passive forces |
 | `M2M_MUSCLE_STRENGTH`, `M2M_MUSCLE_SCALE` | `1.0`, `none` | a factor on every maximum isometric force; `mass`: scaled with body mass / model mass |
