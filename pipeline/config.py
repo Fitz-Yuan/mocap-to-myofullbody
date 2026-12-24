@@ -488,6 +488,17 @@ MAX_GAP_S = float(_env("M2M_MAX_GAP_S", 0.2))
 STATIC = _flag("M2M_STATIC", "0")
 STATIC_SHARE = float(_env("M2M_STATIC_SHARE", 0.5))
 STATIC_W = float(_env("M2M_STATIC_W", 1.0))
+# the pose the static trial's joints are pulled toward (weight M2M_STATIC_W): "neutral" = the
+# model's neutral pose (hips, knees and ankles at 0: the subject stands upright); "c3d" = the
+# subject's own standing pose as the static trial's C3D model outputs measured it (Vicon
+# Plug-in-Gait: LHipAngles, LKneeAngles): hip and knee flexion, for subjects who do not stand
+# upright (after a stroke, in old age); the other joints stay neutral (pipeline/solve_ik.py,
+# STATIC_POSE_C3D). A static trial without them falls back to neutral.
+STATIC_POSE = _choice("M2M_STATIC_POSE", "neutral", ("neutral", "c3d"))
+# markers of the static trial that are not the trials' markers, left out of its frames (comma
+# separated labels): with a knee alignment device (Plug-in-Gait's KAD) the static trial's knee
+# markers are the device's, 1-3 cm from where the knee markers of the trials sit
+STATIC_EXCLUDE = tuple(l.strip() for l in _env("M2M_STATIC_EXCLUDE", "").split(",") if l.strip())
 # "legs": the static trial places only pelvis / leg markers (arm and trunk markers
 # from the trials alone); "legs_only": leg markers only (pelvis from the trials);
 # "all": every marker
@@ -496,6 +507,13 @@ STATIC_MARKERS = _choice("M2M_STATIC_MARKERS", "legs", ("legs", "legs_only", "al
 # markers on footwear (TOE on the toe box) can sit further from their landmark than the
 # 6 cm cap of the other markers allows with the flat-foot calibration -> 10 cm
 FOOT_CAP = float(_env("M2M_FOOT_CAP", 0.10))
+# ... and any other marker (not "loose", not "foot"): the bony-landmark markers. 6 cm leaves
+# the pelvis tilt and the knee angle of the static pose free within ~20 deg (then the static
+# trial's near-neutral joints decide them, M2M_STATIC_W). A marker palpated on the skin over a
+# bony landmark sits within ~2.5 cm of it (RMS spread of palpated landmarks 6-21 mm within and
+# 13-25 mm between examiners, Della Croce et al. 1999, Med Biol Eng Comput 37:155) when the
+# model's landmarks are the subject's (M2M_SCALE=segments)
+MARKER_CAP = float(_env("M2M_MARKER_CAP", 0.06))
 FLAT_W = float(_env("M2M_FLAT_W", 30.0))
 # a subject with no static trial and no standing: calibrate the feet on mid-stance frames, one
 # foot flat (solve_ik.standing_frames)
@@ -612,6 +630,14 @@ KIN_SPLIT = _choice("M2M_KIN_SPLIT", "lever", ("lever", "vpp"))
 # 6.7-8.1 % in the tables). The total ground force and the leg moments in stance barely
 # change between them; L5/S1 does, with the trunk's share. mocap2myo.kinetics.bsip_factors
 KIN_BSIP = _choice("M2M_KIN_BSIP", "deleva", ("deleva", "dempster", "model"))
+# the inverse dynamics' body mass: "plates" (default): the static trial's force plates where they read within 0.8-1.25
+# of the anthropometrics' mass, else that mass; "table": always the anthropometrics' mass (a table already checked)
+BODY_MASS = _choice("M2M_BODY_MASS", "plates", ("plates", "table"))
+# masses in the subject models that are written out (<subject>_model.xml, export subjects): "model" (default: the
+# model's own, whatever the subject weighs) or "subject": the body mass and segment masses the inverse dynamics
+# uses (kinetics.py body_mass, M2M_KIN_BSIP), the inertias with them (helper bodies under 10 g keep
+# their placeholder inertias, which kinetics.py leaves out)
+MODEL_MASS = _choice("M2M_MODEL_MASS", "model", ("model", "subject"))
 # Mass while recorded, if the subjects wore equipment (a backpack, a measuring system):
 # a column of the anthropometrics CSV with the total mass; the
 # difference to the body mass is lumped at CARRIED_BODY's centre of mass. "" = none.
@@ -665,6 +691,12 @@ MUSCLE_SCALE = _choice("M2M_MUSCLE_SCALE", "none", ("none", "mass"))
 # validate/emg_compare.py: EMG channel -> model muscles, "channel=muscle+muscle,..." (C3D
 # analog labels; a task with its own EMG reader brings its own map)
 EMG_MAP = _env("M2M_EMG_MAP", "")
+# validate/pig_compare.py: a trial whose plates measure a vertical force above this many body weights is left out of
+# the moments and powers (broken plate channels); 0: no limit. Walking peaks at ~1.2, running 2.5-3, jumps and
+# landings higher: raise it for those
+PIG_MAX_BW = float(_env("M2M_PIG_MAX_BW", 3.0))
+if not PIG_MAX_BW >= 0:
+  raise SystemExit(f"M2M_PIG_MAX_BW={PIG_MAX_BW}: expected >= 0 body weights (0: no limit)")
 
 
 # --- validation inputs ---------------------------------------------------------

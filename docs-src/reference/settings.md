@@ -26,6 +26,8 @@ Every `M2M_*` setting and `IK_WORKERS` is read in `pipeline/config.py`; `MYOFULL
 | `M2M_TRIAL_GLOB`, `M2M_SUBJECT_SEP`, `M2M_STATIC_NAME` | `S*_NE`, `_`, `{subject}_Anatomy` | trial names (how every stage finds the trials), subject = trial name up to the first separator, static trial name |
 | `M2M_ANTHRO_CSV`, `M2M_ANTHRO_COLUMNS`, `M2M_ANTHRO_SUBJECT` | `meta/anthropometrics.csv`, `Subject,Height,Weight`, `S{:02d}` | subject heights (cm) and masses (kg); how a numeric subject cell maps to the subject in the file names (a cell like `S01` is used as it is) |
 | `M2M_STATIC`, `M2M_STATIC_MARKERS`, `M2M_STATIC_SHARE`, `M2M_STATIC_W` | `0` (`run_all.sh`: `1`), `legs`, `0.5`, `1.0` | static-trial calibration: on/off, which markers it places (`legs`, `legs_only`, `all`), its share of the offset update, posture weight |
+| `M2M_STATIC_POSE`, `M2M_STATIC_EXCLUDE` | `neutral`, (none) | the static trial's posture: upright, or `c3d`: the hip and knee flexion its Plug-in-Gait outputs measured; static markers left out (e.g. a knee alignment device's) |
+| `M2M_MARKER_CAP` | `0.06` | largest calibration shift (m) of the bony-landmark markers |
 | `M2M_OUTLIER`, `M2M_ROBUST`, `M2M_LOWPASS_HZ`, `M2M_MTP_PRIOR`, `M2M_ROOT_INIT`, `M2M_PELVIS_GAP`, `M2M_ANCHOR_CENTROID`, `M2M_FOOT_CAP`, `M2M_FLAT_W`, `M2M_IK_ANKLE_SMOOTH` | see `config.py` | IK settings (`M2M_ROOT_INIT`: `pelvis` or `prev`; `M2M_PELVIS_GAP`: `solve` or `carry`; `M2M_LOWPASS_HZ` 6, 0 = unfiltered markers) |
 | `M2M_NECK` | `0` | `1`: a 3-hinge neck in the IK model so the head follows its markers (MyoFullBody has none); the IK output keeps the model's qpos layout and adds `neck_qpos`; not validated |
 | `M2M_IK_FRAMES` | (all) | `a:b`: IK on a frame range only |
@@ -50,10 +52,13 @@ Every `M2M_*` setting and `IK_WORKERS` is read in `pipeline/config.py`; `MYOFULL
 | `M2M_KIN_FILTER_PLATES` | `1` | force plates low-passed like the motion (Kristianslund et al. 2012) |
 | `M2M_KIN_SPLIT` | `lever` | double support off the plates: `lever` rule, or `vpp` (contact detection and the virtual pivot point) |
 | `M2M_KIN_BSIP` | `deleva` | segment masses: `deleva` (de Leva 1996), `dempster` (Dempster / Winter), `model` |
+| `M2M_BODY_MASS` | `plates` | body mass of the inverse dynamics: `plates` (the static trial's force plates when they read within 0.8-1.25 of the table) or `table` (always the anthropometrics) |
+| `M2M_MODEL_MASS` | `model` | masses in the subject models written out: `model` (the model's own) or `subject` (the body and segment masses the inverse dynamics uses) |
 | `M2M_MUSCLE_DIR`, `M2M_MUSCLE_JOINTS`, `M2M_MUSCLE_RESERVE` | `kin/muscles/`, `auto`, `1.0` | muscle forces: output, the matched joints, the reserve torques' scale (N m) |
 | `M2M_MUSCLE_WEIGHT`, `M2M_MUSCLE_FV`, `M2M_MUSCLE_PASSIVE` | `none`, `1`, `1` | the cost's weighting (`volume`), force–velocity, passive forces |
 | `M2M_MUSCLE_STRENGTH`, `M2M_MUSCLE_SCALE` | `1.0`, `none` | a factor on every maximum isometric force; `mass`: scaled with body mass / model mass |
 | `M2M_EMG_MAP` | (none) | `validate/emg_compare.py`: EMG channel → model muscles |
+| `M2M_PIG_MAX_BW` | `3` | `validate/pig_compare.py`: trials whose plates read more than this many body weights are left out of the moments and powers; `0` = no limit (raise it for jumps and landings) |
 | `M2M_LOMO_EVERY_S` | `1.0` | `validate/lomo.py`: one frame per this many seconds |
 | `M2M_KIN_DIR`, `M2M_KIN_LOWPASS_HZ` | `kin/`, `6` | inverse-dynamics output; low-pass (Hz) before differentiating positions (also the OpenSim ID's) |
 | `M2M_CARRIED_COLUMN`, `M2M_CARRIED_BODY` | (none with a profile; see `config.py`), `torso` | a CSV column with the mass while recorded (equipment worn); the extra mass is lumped at that body (a body of the model, else that canonical segment's body); ignored when the CSV has no such column |

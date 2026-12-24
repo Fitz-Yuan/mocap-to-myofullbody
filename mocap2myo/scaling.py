@@ -461,11 +461,26 @@ def _length_ratios(profile, m0, m1):
   return rt, ra
 
 
-def write_mjcf(profile, sc, path, markers=None):
+def write_mjcf(profile, sc, path, markers=None, mass_of=None):
   """The scaled model as one MJCF file (mesh paths absolute), with the subject's markers as
-  sites mk_<label> if given: markers = (marker set, offsets [n, 3] in the body frames, active)."""
+  sites mk_<label> if given: markers = (marker set, offsets [n, 3] in the body frames, active).
+  mass_of (optional): the scaled MjModel -> [nbody] factors on the body masses and inertias (the
+  subject's masses, pipeline/kinetics.py model_mass); default: the model's masses."""
   spec = profile.spec()
-  sc.apply(spec, profile)
+  m = sc.apply(spec, profile)
+  if mass_of is not None:
+    fm = mass_of(m)
+    for i, b in enumerate(spec.bodies):
+      if i == 0:
+        continue
+      b.explicitinertial = True  # also a body whose inertia came from its geoms
+      b.mass = float(m.body_mass[i] * fm[i])
+      # helper bodies (under 10 g: MyoArm's shoulder phantoms, 1 kg m^2 each): placeholders, not body mass
+      b.inertia = (m.body_inertia[i] * (fm[i] if m.body_mass[i] >= 0.01 else 1.0)).tolist()
+      b.ipos = m.body_ipos[i].tolist()
+      b.iquat = m.body_iquat[i].tolist()
+      b.ialt.type = mujoco.mjtOrientation.mjORIENTATION_QUAT
+      b.fullinertia = [np.nan, 0, 0, 0, 0, 0]
   if markers is not None:
     ms, off, active = markers
     for l, o, a in zip(ms.LABELS, off, active):
@@ -478,7 +493,12 @@ def write_mjcf(profile, sc, path, markers=None):
     v = getattr(spec, attr)
     setattr(spec, attr, str((base / v).resolve()) if v and not os.path.isabs(v) else (v or str(base)))
   spec.compile()
+  xml = spec.to_xml()
+  # MjSpec.to_xml leaves out compiler balanceinertia: without it a body whose inertia sits on the triangle
+  # inequality (MyoFullBody's lumbar5: A + B = C) can fail to load once its scaled values are rounded
+  if spec.compiler.balanceinertia and "balanceinertia" not in xml.split("<compiler", 1)[-1].split(">", 1)[0]:
+    xml = xml.replace("<compiler", '<compiler balanceinertia="true"', 1)
   tmp = path + ".part"
   with open(tmp, "w") as f:
-    f.write(spec.to_xml())
+    f.write(xml)
   os.replace(tmp, path)

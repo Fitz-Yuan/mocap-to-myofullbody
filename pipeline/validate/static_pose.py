@@ -64,9 +64,9 @@ def main():
   anat = mm.markers(mm.qref)
   L = mm.ms.LABELS
 
-  def seg(P):
-    return {k: np.mean([np.linalg.norm(P[L.index(a)] - P[L.index(b)]) for a, b in v])
-            for k, v in PAIRS.items()}
+  def seg(P):  # pairs the marker set lacks (e.g. LPSI with a sacral marker) are left out
+    return {k: np.mean([np.linalg.norm(P[L.index(a)] - P[L.index(b)]) for a, b in v if a in L and b in L])
+            if any(a in L and b in L for a, b in v) else np.nan for k, v in PAIRS.items()}
 
   model_len = seg(anat)
   adr = {j: mm.m.jnt_qposadr[mm.m.joint(j).id] for j in JOINTS}

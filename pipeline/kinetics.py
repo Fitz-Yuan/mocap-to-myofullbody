@@ -69,6 +69,33 @@ def static_plate_mass(subject):
   return float(np.median(fz)) / 9.81 if len(fz) else None
 
 
+def body_mass(subject):
+  """Body mass (kg) of the inverse dynamics: the anthropometrics', or the static trial's plate reading (less
+  the equipment worn) when it is within 0.8-1.25 of it (M2M_BODY_MASS=table: always the former)."""
+  body = config.anthropometrics()[subject]["mass_kg"]
+  extra = config.carried_mass().get(subject, 0.0)
+  if config.BODY_MASS == "table":
+    return body
+  weighed = static_plate_mass(subject)
+  if weighed is not None and 0.8 < weighed / (body + extra) < 1.25:
+    body = weighed - extra  # the plates weigh the subject as recorded (shoes, clothes, markers)
+  return body
+
+
+def model_mass(subject, profile):
+  """mass_of for scaling.write_mjcf with M2M_MODEL_MASS=subject (else None): the scaled model -> [nbody] factors
+  on its body masses that give the subject's body mass and segment masses, as Kinetics.solve applies them."""
+  if config.MODEL_MASS != "subject":
+    return None
+
+  def factors(m):
+    f = np.full(m.nbody, body_mass(subject) / float(m.body_subtreemass[0]))
+    if config.KIN_BSIP != "model":
+      f = f * kinetics.bsip_factors(m, profile, config.sexes().get(subject), config.KIN_BSIP)[0]
+    return f
+  return factors
+
+
 def force_plates(trial, n, rate):
   """Calibrated force plates stored with the conditioned markers (C3D inputs), or None;
   low-passed like the body motion (M2M_KIN_FILTER_PLATES, kinetics.lowpass_plates)."""
@@ -130,11 +157,8 @@ def run(trial):
   Q, bad = fill_unsolved(K["qpos"].astype(np.float64), unsolved_frames(K))
   subj = config.subject_of(trial)
   KIN = kin_of(subj)
-  body = config.anthropometrics()[subj]["mass_kg"]
+  body = body_mass(subj)
   extra = config.carried_mass().get(subj, 0.0)
-  weighed = static_plate_mass(subj)
-  if weighed is not None and 0.8 < weighed / (body + extra) < 1.25:
-    body = weighed - extra  # the plates weigh the subject as recorded (shoes, clothes, markers)
   kin = KIN.kinematics(Q)
   task = config.task()
   loads, more = [], {}
